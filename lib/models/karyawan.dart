@@ -139,8 +139,8 @@ class Karyawan {
       if(a.phk.uangPhk.id != '') {
         a.uangPhk = a.phk.uangPhk;
       }
-      if(a.phk.payrollPhk.id != '') {
-        a.payrollPhk = a.phk.payrollPhk;
+      if(a.phk.payrollPhks.isNotEmpty) {
+        a.payrollPhk = a.phk.payrollPhks.first;
       }
     }
     if(data['uang_phk'] != null) {

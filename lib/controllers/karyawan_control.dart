@@ -18,6 +18,7 @@ import 'package:fjghrd/repositories/training_repository.dart';
 
 import 'package:fjghrd/models/phk.dart';
 import 'package:fjghrd/models/payroll_phk.dart';
+import 'package:fjghrd/models/payroll_phk_form_item.dart';
 import 'package:fjghrd/models/ptkp.dart';
 import 'package:fjghrd/models/status_kerja.dart';
 import 'package:fjghrd/models/status_phk.dart';
@@ -82,6 +83,7 @@ class KaryawanControl extends GetxController {
   PayrollPhk payrollPhk = PayrollPhk();
   RxBool isPayrollPhkBaru = false.obs;
   RxBool sertakanKalkulasiPhk = false.obs;
+  RxBool expandKalkulasiPhk = false.obs;
   RxBool sertakanPayrollPhk = false.obs;
   RxList<Phk> listHistoryPhk = <Phk>[].obs;
   Opsi filterStaf = Opsi(value: 'Y', label: 'STAF');
@@ -208,6 +210,89 @@ class KaryawanControl extends GetxController {
     return tempList.join(',');
   }
 
+  RxList<PayrollPhkFormItem> listPayrollPhkForms = <PayrollPhkFormItem>[].obs;
+  List<String> originalPayrollPhkIds = [];
+
+  void tambahPayrollPhkForm() {
+    int nextTahun = DateTime.now().year;
+    int nextBulan = DateTime.now().month;
+    if (listPayrollPhkForms.isNotEmpty) {
+      final last = listPayrollPhkForms.last;
+      final lastThn = AFconvert.keInt(last.tahunPhk.value);
+      final lastBln = AFconvert.keInt(last.bulanPhk.value);
+      if (lastThn > 0 && lastBln > 0) {
+        if (lastBln == 12) {
+          nextBulan = 1;
+          nextTahun = lastThn + 1;
+        } else {
+          nextBulan = lastBln + 1;
+          nextTahun = lastThn;
+        }
+      }
+    }
+    final newItem = PayrollPhkFormItem.baru(
+      current,
+      tahun: nextTahun,
+      bulan: nextBulan,
+    );
+    newItem.isSelected.value = true;
+    newItem.isExpanded.value = true;
+    listPayrollPhkForms.add(newItem);
+    hitungTotalPhk();
+  }
+
+  void hapusPayrollPhkFormItem(int index) {
+    if (index > 0 && index < listPayrollPhkForms.length) {
+      listPayrollPhkForms.removeAt(index);
+      hitungTotalPhk();
+    }
+  }
+
+  void validatePayrollPhkPeriodes() {
+    final seen = <String>{};
+    for (final formItem in listPayrollPhkForms) {
+      if (!formItem.isSelected.value) continue;
+      final key = '${formItem.tahunPhk.value}-${formItem.bulanPhk.value}';
+      if (!seen.add(key)) {
+        throw ValidationException(
+          'Periode Payroll ${formItem.bulanPhk.label} ${formItem.tahunPhk.label} tidak boleh sama',
+        );
+      }
+    }
+  }
+
+  Future<List<PayrollPhk>> syncPayrollPhkItems(String phkId) async {
+    final selectedForms = listPayrollPhkForms.where((e) => e.isSelected.value).toList();
+
+    final keptIds = selectedForms
+        .map((e) => e.existingId)
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    for (final oldId in originalPayrollPhkIds) {
+      if (oldId.isNotEmpty && !keptIds.contains(oldId)) {
+        await _repo.payrollPhkDelete(oldId);
+      }
+    }
+
+    final List<PayrollPhk> savedList = [];
+    for (final formItem in selectedForms) {
+      final c = formItem.toPayrollPhk(current, phkId: phkId);
+      final hasilC = await _repo.payrollPhkUpdateOrCreate(current.id, c.toMap());
+      if (!hasilC.success) {
+        throw ValidationException(hasilC.message);
+      }
+      String savedId = c.id;
+      if (savedId.isEmpty && hasilC.data.containsKey('id')) {
+        savedId = AFconvert.keString(hasilC.data['id']);
+      }
+      c.id = savedId;
+      formItem.existingId = savedId;
+      savedList.add(c);
+    }
+    return savedList;
+  }
+
   void hitungTotalPhk([String? _]) {
     int kalkulasi = sertakanKalkulasiPhk.value
         ? (AFconvert.keInt(txtKompensasi.text) +
@@ -217,37 +302,28 @@ class KaryawanControl extends GetxController {
            AFconvert.keInt(txtSisaCutiJumlah.text))
         : 0;
 
-    int penghasilan = sertakanPayrollPhk.value
-        ? (AFconvert.keInt(txtPayrollPhkGaji.text) +
-           AFconvert.keInt(txtPayrollPhkKenaikanGaji.text) +
-           AFconvert.keInt(txtPayrollPhkUangMakanJumlah.text) +
-           AFconvert.keInt(txtPayrollPhkOvertimeFjg.text) +
-           AFconvert.keInt(txtPayrollPhkOvertimeCus.text) +
-           AFconvert.keInt(txtPayrollPhkMedical.text) +
-           AFconvert.keInt(txtPayrollPhkThr.text) +
-           AFconvert.keInt(txtPayrollPhkBonus.text) +
-           AFconvert.keInt(txtPayrollPhkInsentif.text) +
-           AFconvert.keInt(txtPayrollPhkTelkomsel.text) +
-           AFconvert.keInt(txtPayrollPhkLain.text))
-        : 0;
-
-    int potongan = sertakanPayrollPhk.value
-        ? (AFconvert.keInt(txtPayrollPhkPot25jumlah.text) +
-           AFconvert.keInt(txtPayrollPhkPotTelepon.text) +
-           AFconvert.keInt(txtPayrollPhkPotBensin.text) +
-           AFconvert.keInt(txtPayrollPhkPotKas.text) +
-           AFconvert.keInt(txtPayrollPhkPotCicilan.text) +
-           AFconvert.keInt(txtPayrollPhkPotBpjs.text) +
-           AFconvert.keInt(txtPayrollPhkPotCutiJumlah.text) +
-           AFconvert.keInt(txtPayrollPhkPotKompensasiJumlah.text) +
-           AFconvert.keInt(txtPayrollPhkPotLain.text))
-        : 0;
+    int penghasilan = 0;
+    int potongan = 0;
+    bool anySelected = false;
+    for (final formItem in listPayrollPhkForms) {
+      if (formItem.isSelected.value) {
+        anySelected = true;
+        formItem.hitungTotal();
+        penghasilan += formItem.totalPenghasilan.value;
+        potongan += formItem.totalPotongan.value;
+      }
+    }
+    sertakanPayrollPhk.value = anySelected;
 
     totalPhkKalkulasi.value = kalkulasi;
     totalPenghasilanPayroll.value = penghasilan;
     totalPotonganPayroll.value = potongan;
     totalPhkDiterima.value = kalkulasi + (penghasilan - potongan);
-    txtPayrollPhkTotalDiterima.text = AFconvert.matNumber(penghasilan - potongan);
+    if (listPayrollPhkForms.isNotEmpty) {
+      txtPayrollPhkTotalDiterima.text = listPayrollPhkForms.first.txtTotalDiterima.text;
+    } else {
+      txtPayrollPhkTotalDiterima.text = AFconvert.matNumber(penghasilan - potongan);
+    }
   }
 
   late TextEditingController txtPayrollPhkTglAwal, txtPayrollPhkTglAkhir, txtPayrollPhkTglGajiAwal, txtPayrollPhkTglGajiAkhir, txtPayrollPhkGaji, txtPayrollPhkKenaikanGaji, txtPayrollPhkHariMakan, txtPayrollPhkUangMakanHarian,
@@ -1196,11 +1272,12 @@ class KaryawanControl extends GetxController {
       if(statusPhk.id == '') {
         throw ValidationException('Silakan pilih status phk');
       }
+      validatePayrollPhkPeriodes();
 
       // Cek apakah ada bagian yang awalnya memiliki data lalu di-uncheck
       if (!skipKonfirmasi && current.phk.id.isNotEmpty) {
         bool wasUangPhkAda = current.phk.uangPhkId.isNotEmpty || current.phk.uangPhk.id.isNotEmpty;
-        bool wasPayrollPhkAda = current.phk.payrollPhkId.isNotEmpty || current.phk.payrollPhk.id.isNotEmpty;
+        bool wasPayrollPhkAda = originalPayrollPhkIds.isNotEmpty || current.phk.payrollPhks.isNotEmpty;
         bool isUangPhkUnchecked = wasUangPhkAda && !sertakanKalkulasiPhk.value;
         bool isPayrollPhkUnchecked = wasPayrollPhkAda && !sertakanPayrollPhk.value;
 
@@ -1246,6 +1323,8 @@ class KaryawanControl extends GetxController {
       String uangPhkId = '';
       UangPhk2? b;
       if (sertakanKalkulasiPhk.value) {
+        final selectedList = listPayrollPhkForms.where((e) => e.isSelected.value).toList();
+        final firstPayroll = selectedList.isNotEmpty ? selectedList.first : null;
         b = UangPhk2(
           id: current.uangPhk.id,
           karyawanId: current.id,
@@ -1256,12 +1335,12 @@ class KaryawanControl extends GetxController {
           masaKerja: AFconvert.keInt(txtMasaKerja.text),
           sisaCutiHari: AFconvert.keInt(txtSisaCutiHari.text),
           sisaCutiJumlah: AFconvert.keInt(txtSisaCutiJumlah.text),
-          lain: AFconvert.keInt(txtPayrollPhkLain.text),
-          potKas: AFconvert.keInt(txtPayrollPhkPotKas.text),
-          potCicilan: AFconvert.keInt(txtPayrollPhkPotCicilan.text),
-          potCutiHari: AFconvert.keInt(txtPayrollPhkPotCutiHari.text),
-          potCutiJumlah: AFconvert.keInt(txtPayrollPhkPotCutiJumlah.text),
-          potLain: AFconvert.keInt(txtPayrollPhkPotLain.text),
+          lain: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtLain.text) : 0,
+          potKas: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotKas.text) : 0,
+          potCicilan: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotCicilan.text) : 0,
+          potCutiHari: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotCutiHari.text) : 0,
+          potCutiJumlah: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotCutiJumlah.text) : 0,
+          potLain: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotLain.text) : 0,
           keterangan: txtPhkKeterangan.text,
           ketKompensasi: txtKetKompensasi.text,
           ketUangPisah: txtKetUangPisah.text,
@@ -1290,73 +1369,23 @@ class KaryawanControl extends GetxController {
       }
       a.uangPhkId = uangPhkId;
 
-      // 2. Payroll PHK (hanya dibuat/diupdate jika sertakanPayrollPhk diceklis)
-      String payrollPhkId = '';
-      PayrollPhk? c;
-      if (sertakanPayrollPhk.value) {
-        c = PayrollPhk(
-          id: isPayrollPhkBaru.value ? '' : (payrollPhk.id.isNotEmpty ? payrollPhk.id : current.phk.payrollPhk.id),
-          tahun: AFconvert.keInt(tahunPhk.value),
-          bulan: AFconvert.keInt(bulanPhk.value),
-          tanggalAwal: txtPayrollPhkTglAwal.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglAwal.text} 08:00:00') : null,
-          tanggalAkhir: txtPayrollPhkTglAkhir.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglAkhir.text} 08:00:00') : null,
-          tglGajiAwal: txtPayrollPhkTglGajiAwal.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglGajiAwal.text} 08:00:00') : null,
-          tglGajiAkhir: txtPayrollPhkTglGajiAkhir.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglGajiAkhir.text} 08:00:00') : null,
-          makanHarian: current.upah.makanHarian,
-          gaji: AFconvert.keInt(txtPayrollPhkGaji.text),
-          kenaikanGaji: AFconvert.keInt(txtPayrollPhkKenaikanGaji.text),
-          hariMakan: AFconvert.keInt(txtPayrollPhkHariMakan.text),
-          uangMakanHarian: current.upah.uangMakan,
-          uangMakanJumlah: AFconvert.keInt(txtPayrollPhkUangMakanJumlah.text),
-          overtimeFjg: AFconvert.keInt(txtPayrollPhkOvertimeFjg.text),
-          overtimeCus: AFconvert.keInt(txtPayrollPhkOvertimeCus.text),
-          medical: AFconvert.keInt(txtPayrollPhkMedical.text),
-          thr: AFconvert.keInt(txtPayrollPhkThr.text),
-          bonus: AFconvert.keInt(txtPayrollPhkBonus.text),
-          insentif: AFconvert.keInt(txtPayrollPhkInsentif.text),
-          telkomsel: AFconvert.keInt(txtPayrollPhkTelkomsel.text),
-          lain: AFconvert.keInt(txtPayrollPhkLain.text),
-          pot25hari: AFconvert.keInt(txtPayrollPhkPot25hari.text),
-          pot25jumlah: AFconvert.keInt(txtPayrollPhkPot25jumlah.text),
-          potTelepon: AFconvert.keInt(txtPayrollPhkPotTelepon.text),
-          potBensin: AFconvert.keInt(txtPayrollPhkPotBensin.text),
-          potKas: AFconvert.keInt(txtPayrollPhkPotKas.text),
-          potCicilan: AFconvert.keInt(txtPayrollPhkPotCicilan.text),
-          potBpjs: AFconvert.keInt(txtPayrollPhkPotBpjs.text),
-          potCutiHari: AFconvert.keInt(txtPayrollPhkPotCutiHari.text),
-          potCutiJumlah: AFconvert.keInt(txtPayrollPhkPotCutiJumlah.text),
-          potKompensasiJam: AFconvert.keDouble(txtPayrollPhkPotKompensasiJam.text),
-          potKompensasiJumlah: AFconvert.keInt(txtPayrollPhkPotKompensasiJumlah.text),
-          potLain: AFconvert.keInt(txtPayrollPhkPotLain.text),
-          totalDiterima: AFconvert.keInt(txtPayrollPhkTotalDiterima.text),
-          keterangan: txtPayrollPhkKeterangan.text,
-        );
-        c.karyawan = current;
-
-        var hasilC = await _repo.payrollPhkUpdateOrCreate(current.id, c.toMap());
-        if (!hasilC.success) {
-          Get.back();
-          AFwidget.formWarning(label: hasilC.message);
-          return;
+      // 2 & 3. Save PHK dan sinkronisasi per-item Payroll PHK
+      List<PayrollPhk> savedPayrolls = [];
+      dynamic hasilA;
+      if (current.phk.id == '') {
+        hasilA = await _repo.phkCreate(a.karyawanId, a.toMap());
+        if (hasilA.success) {
+          if (hasilA.data.containsKey('id')) {
+            a.id = AFconvert.keString(hasilA.data['id']);
+          }
+          savedPayrolls = await syncPayrollPhkItems(a.id);
         }
-
-        payrollPhkId = c.id;
-        if (payrollPhkId == '' && hasilC.data.containsKey('id')) {
-          payrollPhkId = AFconvert.keString(hasilC.data['id']);
-        }
-        c.id = payrollPhkId;
+      } else {
+        savedPayrolls = await syncPayrollPhkItems(a.id);
+        hasilA = await _repo.phkUpdate(a.karyawanId, a.toMap());
       }
-      a.payrollPhkId = payrollPhkId;
-
-      // 3. Save Phk
-      var hasilA = current.phk.id == ''
-          ? await _repo.phkCreate(a.karyawanId, a.toMap())
-          : await _repo.phkUpdate(a.karyawanId, a.toMap());
       Get.back();
       if(hasilA.success) {
-        if (current.phk.id == '' && hasilA.data.containsKey('id')) {
-          a.id = AFconvert.keString(hasilA.data['id']);
-        }
         if (b != null) {
           b.id = uangPhkId;
           a.uangPhk = b;
@@ -1365,14 +1394,17 @@ class KaryawanControl extends GetxController {
           a.uangPhk = UangPhk2();
           current.uangPhk = UangPhk2();
         }
-        if (c != null) {
-          c.id = payrollPhkId;
-          a.payrollPhk = c;
-          current.payrollPhk = c;
+        if (savedPayrolls.isNotEmpty) {
+          a.payrollPhks = savedPayrolls;
+          current.payrollPhk = savedPayrolls.first;
+          payrollPhk = savedPayrolls.first;
+          originalPayrollPhkIds = savedPayrolls.map((e) => e.id).where((id) => id.isNotEmpty).toList();
+          isPayrollPhkBaru.value = false;
         } else {
-          a.payrollPhk = PayrollPhk();
+          a.payrollPhks = [];
           current.payrollPhk = PayrollPhk();
           payrollPhk = PayrollPhk();
+          originalPayrollPhkIds = [];
           isPayrollPhkBaru.value = true;
         }
         current.phk = a;
@@ -1449,33 +1481,50 @@ class KaryawanControl extends GetxController {
     txtKetLain.text = current.uangPhk.ketLain;
     txtKetPotLain.text = current.uangPhk.ketPotLain;
 
+    listPayrollPhkForms.clear();
+    originalPayrollPhkIds.clear();
+
     if (current.aktif == 'Y' || current.phk.id.isEmpty) {
       sertakanKalkulasiPhk.value = false;
+      expandKalkulasiPhk.value = false;
       sertakanPayrollPhk.value = false;
       isPayrollPhkBaru.value = true;
       setPayrollPhkBaru();
+      final firstItem = PayrollPhkFormItem.baru(current, gunakanFallbackUangPhk: true);
+      firstItem.isSelected.value = false;
+      listPayrollPhkForms.add(firstItem);
     } else {
       sertakanKalkulasiPhk.value = current.phk.uangPhkId.isNotEmpty || current.phk.uangPhk.id.isNotEmpty;
-      sertakanPayrollPhk.value = current.phk.payrollPhkId.isNotEmpty || current.phk.payrollPhk.id.isNotEmpty;
-
-      PayrollPhk targetPayroll = current.phk.payrollPhk.id.isNotEmpty
-          ? current.phk.payrollPhk
-          : current.payrollPhk;
-
-      if (targetPayroll.id.isEmpty && sertakanPayrollPhk.value) {
-        var hasil = await _repo.payrollPhkFind(current.id);
-        if (hasil.success && hasil.data.isNotEmpty) {
-          targetPayroll = PayrollPhk.fromMap(hasil.data);
-        }
+      expandKalkulasiPhk.value = sertakanKalkulasiPhk.value;
+      List<PayrollPhk> existingList = [];
+      if (current.phk.payrollPhks.isNotEmpty) {
+        existingList = List<PayrollPhk>.from(current.phk.payrollPhks);
+      } else if (current.payrollPhk.id.isNotEmpty) {
+        existingList = [current.payrollPhk];
       }
 
-      if (targetPayroll.id.isNotEmpty) {
-        payrollPhk = targetPayroll;
+      sertakanPayrollPhk.value = existingList.isNotEmpty;
+
+      if (existingList.isNotEmpty) {
+        originalPayrollPhkIds = existingList.map((e) => e.id).where((id) => id.isNotEmpty).toList();
+        payrollPhk = existingList.first;
         isPayrollPhkBaru.value = false;
-        isiFormPayrollPhk(targetPayroll);
+        isiFormPayrollPhk(existingList.first);
+        for (int i = 0; i < existingList.length; i++) {
+          listPayrollPhkForms.add(
+            PayrollPhkFormItem.fromPayrollPhk(
+              existingList[i],
+              current,
+              uangPhkFallback: i == 0 ? current.uangPhk : null,
+            ),
+          );
+        }
       } else {
         isPayrollPhkBaru.value = true;
         setPayrollPhkBaru();
+        final firstItem = PayrollPhkFormItem.baru(current, gunakanFallbackUangPhk: true);
+      firstItem.isSelected.value = false;
+      listPayrollPhkForms.add(firstItem);
       }
     }
     await loadHistoryPhk();
@@ -1555,16 +1604,34 @@ class KaryawanControl extends GetxController {
     txtKetLain.text = targetPhk.uangPhk.ketLain;
     txtKetPotLain.text = targetPhk.uangPhk.ketPotLain;
 
-    sertakanKalkulasiPhk.value = targetPhk.uangPhkId.isNotEmpty || targetPhk.uangPhk.id.isNotEmpty;
-    sertakanPayrollPhk.value = targetPhk.payrollPhkId.isNotEmpty || targetPhk.payrollPhk.id.isNotEmpty;
+    listPayrollPhkForms.clear();
+    originalPayrollPhkIds.clear();
 
-    if (targetPhk.payrollPhk.id.isNotEmpty) {
-      payrollPhk = targetPhk.payrollPhk;
+    sertakanKalkulasiPhk.value = targetPhk.uangPhkId.isNotEmpty || targetPhk.uangPhk.id.isNotEmpty;
+    expandKalkulasiPhk.value = sertakanKalkulasiPhk.value;
+    List<PayrollPhk> existingList = List<PayrollPhk>.from(targetPhk.payrollPhks);
+    sertakanPayrollPhk.value = existingList.isNotEmpty;
+
+    if (existingList.isNotEmpty) {
+      originalPayrollPhkIds = existingList.map((e) => e.id).where((id) => id.isNotEmpty).toList();
+      payrollPhk = existingList.first;
       isPayrollPhkBaru.value = false;
-      isiFormPayrollPhk(targetPhk.payrollPhk);
+      isiFormPayrollPhk(existingList.first);
+      for (int i = 0; i < existingList.length; i++) {
+        listPayrollPhkForms.add(
+          PayrollPhkFormItem.fromPayrollPhk(
+            existingList[i],
+            current,
+            uangPhkFallback: i == 0 ? targetPhk.uangPhk : null,
+          ),
+        );
+      }
     } else {
       isPayrollPhkBaru.value = true;
       setPayrollPhkBaru();
+      final firstItem = PayrollPhkFormItem.baru(current, gunakanFallbackUangPhk: true);
+      firstItem.isSelected.value = false;
+      listPayrollPhkForms.add(firstItem);
     }
     hitungTotalPhk();
     update();
@@ -1584,11 +1651,12 @@ class KaryawanControl extends GetxController {
       if (statusPhk.id == '') {
         throw ValidationException('Silakan pilih status phk');
       }
+      validatePayrollPhkPeriodes();
 
       // Cek apakah ada bagian yang awalnya memiliki data lalu di-uncheck
       if (!skipKonfirmasi && targetPhk.id.isNotEmpty) {
         bool wasUangPhkAda = targetPhk.uangPhkId.isNotEmpty || targetPhk.uangPhk.id.isNotEmpty;
-        bool wasPayrollPhkAda = targetPhk.payrollPhkId.isNotEmpty || targetPhk.payrollPhk.id.isNotEmpty;
+        bool wasPayrollPhkAda = originalPayrollPhkIds.isNotEmpty || targetPhk.payrollPhks.isNotEmpty;
         bool isUangPhkUnchecked = wasUangPhkAda && !sertakanKalkulasiPhk.value;
         bool isPayrollPhkUnchecked = wasPayrollPhkAda && !sertakanPayrollPhk.value;
 
@@ -1634,6 +1702,8 @@ class KaryawanControl extends GetxController {
       String uangPhkId = '';
       UangPhk2? b;
       if (sertakanKalkulasiPhk.value) {
+        final selectedList = listPayrollPhkForms.where((e) => e.isSelected.value).toList();
+        final firstPayroll = selectedList.isNotEmpty ? selectedList.first : null;
         b = UangPhk2(
           id: targetPhk.uangPhk.id,
           karyawanId: current.id,
@@ -1644,12 +1714,12 @@ class KaryawanControl extends GetxController {
           masaKerja: AFconvert.keInt(txtMasaKerja.text),
           sisaCutiHari: AFconvert.keInt(txtSisaCutiHari.text),
           sisaCutiJumlah: AFconvert.keInt(txtSisaCutiJumlah.text),
-          lain: AFconvert.keInt(txtPayrollPhkLain.text),
-          potKas: AFconvert.keInt(txtPayrollPhkPotKas.text),
-          potCicilan: AFconvert.keInt(txtPayrollPhkPotCicilan.text),
-          potCutiHari: AFconvert.keInt(txtPayrollPhkPotCutiHari.text),
-          potCutiJumlah: AFconvert.keInt(txtPayrollPhkPotCutiJumlah.text),
-          potLain: AFconvert.keInt(txtPayrollPhkPotLain.text),
+          lain: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtLain.text) : 0,
+          potKas: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotKas.text) : 0,
+          potCicilan: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotCicilan.text) : 0,
+          potCutiHari: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotCutiHari.text) : 0,
+          potCutiJumlah: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotCutiJumlah.text) : 0,
+          potLain: firstPayroll != null ? AFconvert.keInt(firstPayroll.txtPotLain.text) : 0,
           keterangan: txtPhkKeterangan.text,
           ketKompensasi: txtKetKompensasi.text,
           ketUangPisah: txtKetUangPisah.text,
@@ -1678,63 +1748,8 @@ class KaryawanControl extends GetxController {
       }
       a.uangPhkId = uangPhkId;
 
-      // 2. Payroll PHK
-      String payrollPhkId = '';
-      PayrollPhk? c;
-      if (sertakanPayrollPhk.value) {
-        c = PayrollPhk(
-          id: isPayrollPhkBaru.value ? '' : (payrollPhk.id.isNotEmpty ? payrollPhk.id : targetPhk.payrollPhk.id),
-          tahun: AFconvert.keInt(tahunPhk.value),
-          bulan: AFconvert.keInt(bulanPhk.value),
-          tanggalAwal: txtPayrollPhkTglAwal.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglAwal.text} 08:00:00') : null,
-          tanggalAkhir: txtPayrollPhkTglAkhir.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglAkhir.text} 08:00:00') : null,
-          tglGajiAwal: txtPayrollPhkTglGajiAwal.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglGajiAwal.text} 08:00:00') : null,
-          tglGajiAkhir: txtPayrollPhkTglGajiAkhir.text.isNotEmpty ? AFconvert.keTanggal('${txtPayrollPhkTglGajiAkhir.text} 08:00:00') : null,
-          makanHarian: current.upah.makanHarian,
-          gaji: AFconvert.keInt(txtPayrollPhkGaji.text),
-          kenaikanGaji: AFconvert.keInt(txtPayrollPhkKenaikanGaji.text),
-          hariMakan: AFconvert.keInt(txtPayrollPhkHariMakan.text),
-          uangMakanHarian: current.upah.uangMakan,
-          uangMakanJumlah: AFconvert.keInt(txtPayrollPhkUangMakanJumlah.text),
-          overtimeFjg: AFconvert.keInt(txtPayrollPhkOvertimeFjg.text),
-          overtimeCus: AFconvert.keInt(txtPayrollPhkOvertimeCus.text),
-          medical: AFconvert.keInt(txtPayrollPhkMedical.text),
-          thr: AFconvert.keInt(txtPayrollPhkThr.text),
-          bonus: AFconvert.keInt(txtPayrollPhkBonus.text),
-          insentif: AFconvert.keInt(txtPayrollPhkInsentif.text),
-          telkomsel: AFconvert.keInt(txtPayrollPhkTelkomsel.text),
-          lain: AFconvert.keInt(txtPayrollPhkLain.text),
-          pot25hari: AFconvert.keInt(txtPayrollPhkPot25hari.text),
-          pot25jumlah: AFconvert.keInt(txtPayrollPhkPot25jumlah.text),
-          potTelepon: AFconvert.keInt(txtPayrollPhkPotTelepon.text),
-          potBensin: AFconvert.keInt(txtPayrollPhkPotBensin.text),
-          potKas: AFconvert.keInt(txtPayrollPhkPotKas.text),
-          potCicilan: AFconvert.keInt(txtPayrollPhkPotCicilan.text),
-          potBpjs: AFconvert.keInt(txtPayrollPhkPotBpjs.text),
-          potCutiHari: AFconvert.keInt(txtPayrollPhkPotCutiHari.text),
-          potCutiJumlah: AFconvert.keInt(txtPayrollPhkPotCutiJumlah.text),
-          potKompensasiJam: AFconvert.keDouble(txtPayrollPhkPotKompensasiJam.text),
-          potKompensasiJumlah: AFconvert.keInt(txtPayrollPhkPotKompensasiJumlah.text),
-          potLain: AFconvert.keInt(txtPayrollPhkPotLain.text),
-          totalDiterima: AFconvert.keInt(txtPayrollPhkTotalDiterima.text),
-          keterangan: txtPayrollPhkKeterangan.text,
-        );
-        c.karyawan = current;
-
-        var hasilC = await _repo.payrollPhkUpdateOrCreate(current.id, c.toMap());
-        if (!hasilC.success) {
-          Get.back();
-          AFwidget.formWarning(label: hasilC.message);
-          return;
-        }
-
-        payrollPhkId = c.id;
-        if (payrollPhkId == '' && hasilC.data.containsKey('id')) {
-          payrollPhkId = AFconvert.keString(hasilC.data['id']);
-        }
-        c.id = payrollPhkId;
-      }
-      a.payrollPhkId = payrollPhkId;
+      // 2. Payroll PHK (treatment per-item: update yang diedit, insert yang baru, delete yang dihapus/uncheck)
+      await syncPayrollPhkItems(targetPhk.id);
 
       // 3. Save Phk (is_history = '1' agar backend tidak mengupdate karyawans)
       var mapData = a.toMap();

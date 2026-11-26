@@ -14,8 +14,7 @@ class Phk {
   StatusPhk statusPhk = StatusPhk();
   String uangPhkId;
   UangPhk2 uangPhk = UangPhk2();
-  String payrollPhkId;
-  PayrollPhk payrollPhk = PayrollPhk();
+  List<PayrollPhk> payrollPhks = [];
   String keterangan;
   DateTime? createdAt;
   DateTime? updatedAt;
@@ -26,7 +25,6 @@ class Phk {
     this.tanggalAwal,
     this.tanggalAKhir,
     this.uangPhkId = '',
-    this.payrollPhkId = '',
     this.keterangan = '',
     this.createdAt,
     this.updatedAt,
@@ -39,7 +37,6 @@ class Phk {
       tanggalAwal: AFconvert.keTanggal(data['tanggal_awal']),
       tanggalAKhir: AFconvert.keTanggal(data['tanggal_akhir']),
       uangPhkId: AFconvert.keString(data['uang_phk_id']),
-      payrollPhkId: AFconvert.keString(data['payroll_phk_id']),
       keterangan: AFconvert.keString(data['keterangan']),
       createdAt: AFconvert.keTanggal(data['created_at']),
       updatedAt: AFconvert.keTanggal(data['updated_at']),
@@ -53,8 +50,10 @@ class Phk {
     if(data['uang_phk'] != null) {
       a.uangPhk = UangPhk2.fromMap(data['uang_phk']);
     }
-    if(data['payroll_phk'] != null) {
-      a.payrollPhk = PayrollPhk.fromMap(data['payroll_phk']);
+    if(data['payroll_phks'] != null && data['payroll_phks'] is List) {
+      a.payrollPhks = (data['payroll_phks'] as List)
+          .map((e) => PayrollPhk.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
     }
     return a;
   }
@@ -74,7 +73,6 @@ class Phk {
       data['status_phk_id'] = statusPhk.id;
     }
     data['uang_phk_id'] = uangPhkId;
-    data['payroll_phk_id'] = payrollPhkId;
     return data;
   }
 

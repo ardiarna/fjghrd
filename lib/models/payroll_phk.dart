@@ -5,6 +5,7 @@ import 'package:fjghrd/utils/af_convert.dart';
 class PayrollPhk {
   String id;
   String karyawanId;
+  String phkId;
   Karyawan? karyawan;
   int tahun;
   int bulan;
@@ -46,6 +47,7 @@ class PayrollPhk {
   PayrollPhk({
     this.id = '',
     this.karyawanId = '',
+    this.phkId = '',
     this.karyawan,
     this.tahun = 0,
     this.bulan = 0,
@@ -89,6 +91,7 @@ class PayrollPhk {
     var a = PayrollPhk(
       id: AFconvert.keString(data['id']),
       karyawanId: AFconvert.keString(data['karyawan_id']),
+      phkId: AFconvert.keString(data['phk_id']),
       tahun: AFconvert.keInt(data['tahun']),
       bulan: AFconvert.keInt(data['bulan']),
       tanggalAwal: AFconvert.keTanggal(data['tanggal_awal']),
@@ -136,6 +139,7 @@ class PayrollPhk {
     return {
       'id': id,
       'karyawan_id': (karyawan != null && karyawan!.id.isNotEmpty) ? karyawan!.id : karyawanId,
+      if (phkId.isNotEmpty) 'phk_id': phkId,
       'tahun': AFconvert.keString(tahun),
       'bulan': AFconvert.keString(bulan),
       'tanggal_awal': AFconvert.matYMDTime(tanggalAwal),

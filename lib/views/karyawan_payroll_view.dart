@@ -3,7 +3,6 @@ import 'package:fjghrd/models/payroll.dart';
 import 'package:fjghrd/utils/af_constant.dart';
 import 'package:fjghrd/utils/af_convert.dart';
 import 'package:fjghrd/utils/af_widget.dart';
-import 'package:fjghrd/views/karyawan_forms/payroll_phk_detil_form.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -64,15 +63,6 @@ class KaryawanPayrollView extends StatelessWidget {
                     color: Colors.white,
                     onPressed: dialogSlipGaji,
                   ),
-                  if (controller.current.aktif == 'N')
-                    tombol(
-                      label: 'Add Payroll',
-                      icon: Icons.add,
-                      color: Colors.white,
-                      onPressed: () {
-                        showDialogPayrollPhkForm(context, controller);
-                      },
-                    ),
                   tombol(
                     label: 'Payroll',
                     icon: Icons.download,
@@ -626,20 +616,6 @@ class KaryawanPayrollView extends StatelessWidget {
             ],
           ),
         ),
-        if (item.isPhk && controller.authControl.user.role != 'user')
-          Positioned(
-            top: 12,
-            right: 14,
-            child: IconButton(
-              onPressed: () {
-                showDialogPayrollPhkForm(context, controller, item: item);
-              },
-              icon: const Icon(Icons.edit, color: Colors.black, size: 20),
-              tooltip: 'Edit Payroll PHK',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-          ),
       ],
     );
   }

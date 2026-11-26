@@ -4,6 +4,7 @@ import 'package:fjghrd/controllers/karyawan_control.dart';
 import 'package:fjghrd/utils/af_widget.dart';
 import 'package:fjghrd/utils/af_convert.dart';
 import 'package:fjghrd/models/phk.dart';
+import 'package:fjghrd/models/payroll_phk_form_item.dart';
 import 'package:fjghrd/models/status_phk.dart';
 import 'package:fjghrd/models/upah.dart';
 import 'package:fjghrd/repositories/upah_repository.dart';
@@ -88,6 +89,740 @@ class PhkFormBody extends StatelessWidget {
     this.onBatal,
   });
 
+  Widget _buildPayrollPhkCard(
+    BuildContext context,
+    KaryawanControl controller,
+    int index,
+    PayrollPhkFormItem item,
+    double labelWidth,
+    TextStyle stylePenghasilan,
+    TextStyle stylePotongan,
+  ) {
+    final bool isFirst = index == 0;
+    return Obx(() {
+      final bool isActive = item.isSelected.value;
+      final bool isExpanded = isActive && item.isExpanded.value;
+      final String sublabel = isActive
+          ? item.labelPeriode.value
+          : '${item.labelPeriode.value} (Klik atau ceklis untuk mengisi payroll PHK)';
+
+      return Container(
+        padding: EdgeInsets.only(bottom: isExpanded ? 15 : 0),
+        margin: const EdgeInsets.fromLTRB(15, 0, 15, 0),
+        decoration: BoxDecoration(
+          color: isActive ? Colors.white : Colors.green.shade50,
+          border: Border.all(color: Colors.green.shade500, width: 1.5),
+          borderRadius: const BorderRadius.all(Radius.circular(6)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              borderRadius: const BorderRadius.all(Radius.circular(6)),
+              onTap: () {
+                if (!item.isExpanded.value && !item.isSelected.value) {
+                  item.isSelected.value = true;
+                  item.isExpanded.value = true;
+                  controller.hitungTotalPhk();
+                } else {
+                  item.isExpanded.toggle();
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: Checkbox(
+                        value: item.isSelected.value,
+                        onChanged: (val) {
+                          item.isSelected.value = val ?? false;
+                          item.isExpanded.value = item.isSelected.value;
+                          controller.hitungTotalPhk();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'PAYROLL PHK',
+                      style: TextStyle(
+                        color: Colors.green.shade800,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        sublabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isActive ? Colors.green.shade700 : Colors.grey.shade600,
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                    if (!isFirst) ...[
+                      IconButton(
+                        onPressed: () => controller.hapusPayrollPhkFormItem(index),
+                        icon: const Icon(Icons.close, color: Colors.red, size: 20),
+                        tooltip: 'Hapus Payroll PHK',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Icon(
+                      isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Colors.green.shade700,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (isExpanded) ...[
+              // Periode Payroll & Periode Gaji (Row 1)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(15, 11, 10, 0),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: labelWidth,
+                            padding: const EdgeInsets.only(right: 15),
+                            child: const Text('Periode Payroll'),
+                          ),
+                          Expanded(
+                            child: GetBuilder<KaryawanControl>(
+                              builder: (_) => AFwidget.comboField(
+                                value: item.bulanPhk.label,
+                                label: '',
+                                onTap: () async {
+                                  var a = await controller.pilihBulan(value: item.bulanPhk.value);
+                                  if (a != null && a.value != item.bulanPhk.value) {
+                                    item.bulanPhk = a;
+                                    item.applyPeriodeDates();
+                                    controller.update();
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 15),
+                          Expanded(
+                            child: GetBuilder<KaryawanControl>(
+                              builder: (_) => AFwidget.comboField(
+                                value: item.tahunPhk.label,
+                                label: '',
+                                onTap: () async {
+                                  var a = await controller.pilihTahun(value: item.tahunPhk.value);
+                                  if (a != null && a.value != item.tahunPhk.value) {
+                                    item.tahunPhk = a;
+                                    item.applyPeriodeDates();
+                                    controller.update();
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 11, 15, 0),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: labelWidth,
+                            padding: const EdgeInsets.only(right: 15),
+                            child: const Text('Periode Gaji'),
+                          ),
+                          Expanded(
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtTglGajiAwal,
+                              readOnly: true,
+                              prefixIcon: const Icon(Icons.calendar_month),
+                              ontap: () async {
+                                var a = await AFwidget.pickDate(
+                                  context: context,
+                                  initialDate: AFconvert.keTanggal(item.txtTglGajiAwal.text),
+                                );
+                                if (a != null) {
+                                  item.txtTglGajiAwal.text = AFconvert.matYMD(a);
+                                }
+                              },
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Text('s/d', textAlign: TextAlign.center),
+                          ),
+                          Expanded(
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtTglGajiAkhir,
+                              readOnly: true,
+                              prefixIcon: const Icon(Icons.calendar_month),
+                              ontap: () async {
+                                var a = await AFwidget.pickDate(
+                                  context: context,
+                                  initialDate: AFconvert.keTanggal(item.txtTglGajiAkhir.text),
+                                );
+                                if (a != null) {
+                                  item.txtTglGajiAkhir.text = AFconvert.matYMD(a);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              // Kehadiran (Hari) & Periode Cut-Off (Row 2)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(15, 11, 10, 0),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: labelWidth,
+                            padding: const EdgeInsets.only(right: 15),
+                            child: const Text('Kehadiran (Hari)'),
+                          ),
+                          Expanded(
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtHariMakan,
+                              inputformatters: [
+                                CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0),
+                              ],
+                              textAlign: TextAlign.end,
+                              onchanged: (nilai) {
+                                if (controller.current.upah.makanHarian) {
+                                  var jumlah = AFconvert.keInt(nilai) * controller.current.upah.uangMakan;
+                                  item.txtUangMakanJumlah.text = AFconvert.matNumber(jumlah);
+                                  controller.hitungTotalPhk(nilai);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 11, 15, 0),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: labelWidth,
+                            padding: const EdgeInsets.only(right: 15),
+                            child: const Text('Periode Cut-Off'),
+                          ),
+                          Expanded(
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtTglAwal,
+                              readOnly: true,
+                              prefixIcon: const Icon(Icons.calendar_month),
+                              ontap: () async {
+                                var a = await AFwidget.pickDate(
+                                  context: context,
+                                  initialDate: AFconvert.keTanggal(item.txtTglAwal.text),
+                                );
+                                if (a != null) {
+                                  item.txtTglAwal.text = AFconvert.matYMD(a);
+                                }
+                              },
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Text('s/d', textAlign: TextAlign.center),
+                          ),
+                          Expanded(
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtTglAkhir,
+                              readOnly: true,
+                              prefixIcon: const Icon(Icons.calendar_month),
+                              ontap: () async {
+                                var a = await AFwidget.pickDate(
+                                  context: context,
+                                  initialDate: AFconvert.keTanggal(item.txtTglAkhir.text),
+                                );
+                                if (a != null) {
+                                  item.txtTglAkhir.text = AFconvert.matYMD(a);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              AFwidget.barisText(
+                label: 'Keterangan Payroll',
+                controller: item.txtKeterangan,
+                isTextArea: true,
+                labelWidth: labelWidth,
+                paddingLeft: 15,
+                paddingRight: 15,
+              ),
+              // A. PENGHASILAN & B. POTONGAN (2 KOLOM)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 15, 15, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // KIRI: A. PENGHASILAN
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: Colors.blue.shade50,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text(
+                              'A. PENGHASILAN',
+                              style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          _buildPayrollRow(
+                            label: 'Gaji Pokok',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtGaji,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Kenaikan Gaji',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtKenaikanGaji,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'U/makan & Transport',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: item.makanHarian
+                                ? Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 2,
+                                        child: AFwidget.textField(
+                                          marginTop: 0,
+                                          controller: item.txtUangMakanHarian,
+                                          inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                          textAlign: TextAlign.end,
+                                          onchanged: (nilai) {
+                                            var jumlah = AFconvert.keInt(nilai) * AFconvert.keInt(item.txtHariMakan.text);
+                                            item.txtUangMakanJumlah.text = AFconvert.matNumber(jumlah);
+                                            controller.hitungTotalPhk(nilai);
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        flex: 3,
+                                        child: AFwidget.textField(
+                                          readOnly: true,
+                                          marginTop: 0,
+                                          controller: item.txtUangMakanJumlah,
+                                          inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                          textAlign: TextAlign.end,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : AFwidget.textField(
+                                    marginTop: 0,
+                                    controller: item.txtUangMakanJumlah,
+                                    inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                    textAlign: TextAlign.end,
+                                    onchanged: controller.hitungTotalPhk,
+                                  ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Overtime Fratekindo',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtOvertimeFjg,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Overtime Customer',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtOvertimeCus,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Reimb. Medical',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtMedical,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'THR',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtThr,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Bonus',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtBonus,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Insentif',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtInsentif,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Telkomsel',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtTelkomsel,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Lain-lain',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePenghasilan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtLain,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          if (isFirst)
+                            AFwidget.barisText(
+                              label: 'Keterangan Lain-Lain',
+                              controller: controller.txtKetLain,
+                              isTextArea: true,
+                              labelWidth: labelWidth,
+                              labelStyle: stylePenghasilan,
+                              paddingLeft: 0,
+                              paddingRight: 0,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    // KANAN: B. POTONGAN
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text(
+                              'B. POTONGAN',
+                              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          if (item.makanHarian)
+                            _buildPayrollRow(
+                              label: 'Keterlambatan 25%',
+                              labelWidth: labelWidth,
+                              labelStyle: stylePotongan,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 1,
+                                    child: AFwidget.textField(
+                                      marginTop: 0,
+                                      controller: item.txtPot25hari,
+                                      inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                      textAlign: TextAlign.end,
+                                      onchanged: (nilai) {
+                                        var jumlah = (controller.current.upah.uangMakan / 4) * AFconvert.keInt(nilai);
+                                        item.txtPot25jumlah.text = AFconvert.matNumber(jumlah.round());
+                                        controller.hitungTotalPhk(nilai);
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    flex: 2,
+                                    child: AFwidget.textField(
+                                      readOnly: true,
+                                      marginTop: 0,
+                                      controller: item.txtPot25jumlah,
+                                      inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                      textAlign: TextAlign.end,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          _buildPayrollRow(
+                            label: 'Pemakaian Telepon',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtPotTelepon,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Pemakaian Bensin',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtPotBensin,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Pinjaman Kas',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtPotKas,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Pinjaman Cicilan',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtPotCicilan,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'BPJS Kesehatan',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtPotBpjs,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Unpaid Leave',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 1,
+                                  child: AFwidget.textField(
+                                    marginTop: 0,
+                                    controller: item.txtPotCutiHari,
+                                    inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                    textAlign: TextAlign.end,
+                                    onchanged: (nilai) {
+                                      var jumlah = (controller.current.upah.gaji / 21) * AFconvert.keInt(nilai);
+                                      item.txtPotCutiJumlah.text = AFconvert.matNumber(jumlah.round());
+                                      controller.hitungTotalPhk(nilai);
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 2,
+                                  child: AFwidget.textField(
+                                    readOnly: true,
+                                    marginTop: 0,
+                                    controller: item.txtPotCutiJumlah,
+                                    inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Kompensasi Hadir',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 1,
+                                  child: AFwidget.textField(
+                                    marginTop: 0,
+                                    controller: item.txtPotKompensasiJam,
+                                    textAlign: TextAlign.end,
+                                    onchanged: (nilai) {
+                                      var jumlah = (controller.current.upah.gaji / 168) * AFconvert.keDouble(nilai);
+                                      item.txtPotKompensasiJumlah.text = AFconvert.matNumber(jumlah.round());
+                                      controller.hitungTotalPhk(nilai);
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 2,
+                                  child: AFwidget.textField(
+                                    readOnly: true,
+                                    marginTop: 0,
+                                    controller: item.txtPotKompensasiJumlah,
+                                    inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _buildPayrollRow(
+                            label: 'Pot. Lain-lain',
+                            labelWidth: labelWidth,
+                            labelStyle: stylePotongan,
+                            child: AFwidget.textField(
+                              marginTop: 0,
+                              controller: item.txtPotLain,
+                              inputformatters: [CurrencyTextInputFormatter.currency(symbol: '', decimalDigits: 0)],
+                              textAlign: TextAlign.end,
+                              onchanged: controller.hitungTotalPhk,
+                            ),
+                          ),
+                          if (isFirst)
+                            AFwidget.barisText(
+                              label: 'Keterangan Lain-Lain',
+                              controller: controller.txtKetPotLain,
+                              isTextArea: true,
+                              labelWidth: labelWidth,
+                              labelStyle: stylePotongan,
+                              paddingLeft: 0,
+                              paddingRight: 0,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildPayrollRow({
+    required String label,
+    required double labelWidth,
+    required TextStyle labelStyle,
+    required Widget child,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Container(
+            width: labelWidth,
+            padding: const EdgeInsets.only(right: 10),
+            child: Text(label, style: labelStyle),
+          ),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<KaryawanControl>();
@@ -129,8 +864,8 @@ class PhkFormBody extends StatelessWidget {
               GetBuilder<KaryawanControl>(
                 builder: (_) {
                   final upah = controller.current.upah;
-                  final pPhk = controller.current.phk.payrollPhk.id.isNotEmpty
-                      ? controller.current.phk.payrollPhk
+                  final pPhk = controller.current.phk.payrollPhks.isNotEmpty
+                      ? controller.current.phk.payrollPhks.first
                       : controller.current.payrollPhk;
                   final int gaji = upah.gaji > 0 ? upah.gaji : pPhk.gaji;
                   final int uangMakan = upah.uangMakan > 0 ? upah.uangMakan : pPhk.uangMakanHarian;
@@ -293,8 +1028,10 @@ class PhkFormBody extends StatelessWidget {
               const SizedBox(height: 15),
 
               // 1. KALKULASI PHK (2 KOLOM)
-              Obx(() => Container(
-                padding: EdgeInsets.only(bottom: controller.sertakanKalkulasiPhk.value ? 15 : 0),
+              Obx(() {
+                final bool isExpanded = controller.expandKalkulasiPhk.value;
+                return Container(
+                padding: EdgeInsets.only(bottom: isExpanded ? 15 : 0),
                 margin: const EdgeInsets.fromLTRB(15, 0, 15, 0),
                 decoration: BoxDecoration(
                   color: controller.sertakanKalkulasiPhk.value ? Colors.white : Colors.blue.shade50,
@@ -307,8 +1044,13 @@ class PhkFormBody extends StatelessWidget {
                     InkWell(
                       borderRadius: const BorderRadius.all(Radius.circular(6)),
                       onTap: () {
-                        controller.sertakanKalkulasiPhk.toggle();
-                        controller.hitungTotalPhk();
+                        if (!controller.expandKalkulasiPhk.value && !controller.sertakanKalkulasiPhk.value) {
+                          controller.sertakanKalkulasiPhk.value = true;
+                          controller.expandKalkulasiPhk.value = true;
+                          controller.hitungTotalPhk();
+                        } else {
+                          controller.expandKalkulasiPhk.toggle();
+                        }
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
@@ -321,6 +1063,7 @@ class PhkFormBody extends StatelessWidget {
                                 value: controller.sertakanKalkulasiPhk.value,
                                 onChanged: (val) {
                                   controller.sertakanKalkulasiPhk.value = val ?? false;
+                                  controller.expandKalkulasiPhk.value = controller.sertakanKalkulasiPhk.value;
                                   controller.hitungTotalPhk();
                                 },
                               ),
@@ -335,26 +1078,25 @@ class PhkFormBody extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            Text(
-                              controller.sertakanKalkulasiPhk.value
-                                  ? '(Disertakan)'
-                                  : '(Tidak Disertakan / Klik untuk mengisi kalkulasi PHK)',
-                              style: TextStyle(
-                                color: controller.sertakanKalkulasiPhk.value ? Colors.blue.shade700 : Colors.grey.shade600,
-                                fontSize: 12,
-                                fontStyle: FontStyle.italic,
+                            if (!controller.sertakanKalkulasiPhk.value)
+                              Text(
+                                'Klik atau ceklis untuk mengisi kalkulasi PHK',
+                                style: TextStyle(
+                                  color: Colors.grey.shade600,
+                                  fontSize: 12,
+                                  fontStyle: FontStyle.italic,
+                                ),
                               ),
-                            ),
                             const Spacer(),
                             Icon(
-                              controller.sertakanKalkulasiPhk.value ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                              isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                               color: Colors.blue.shade700,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    if (controller.sertakanKalkulasiPhk.value) ...[
+                    if (isExpanded) ...[
                     Row(
                       children: [
                         Expanded(
@@ -523,694 +1265,49 @@ class PhkFormBody extends StatelessWidget {
                     ],
                   ],
                 ),
-              )),
+              );
+              }),
 
               const SizedBox(height: 15),
 
-              // 2. PAYROLL PHK
-              Obx(() => Container(
-                padding: EdgeInsets.only(bottom: controller.sertakanPayrollPhk.value ? 15 : 0),
-                margin: const EdgeInsets.fromLTRB(15, 0, 15, 0),
-                decoration: BoxDecoration(
-                  color: controller.sertakanPayrollPhk.value ? Colors.white : Colors.green.shade50,
-                  border: Border.all(color: Colors.green.shade500, width: 1.5),
-                  borderRadius: const BorderRadius.all(Radius.circular(6)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    InkWell(
-                      borderRadius: const BorderRadius.all(Radius.circular(6)),
-                      onTap: () {
-                        controller.sertakanPayrollPhk.toggle();
-                        controller.hitungTotalPhk();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: Checkbox(
-                                value: controller.sertakanPayrollPhk.value,
-                                onChanged: (val) {
-                                  controller.sertakanPayrollPhk.value = val ?? false;
-                                  controller.hitungTotalPhk();
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              'PAYROLL PHK',
-                              style: TextStyle(
-                                color: Colors.green.shade800,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              controller.sertakanPayrollPhk.value
-                                  ? '(Disertakan)'
-                                  : '(Tidak Disertakan / Klik untuk mengisi payroll PHK)',
-                              style: TextStyle(
-                                color: controller.sertakanPayrollPhk.value ? Colors.green.shade700 : Colors.grey.shade600,
-                                fontSize: 12,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                            const Spacer(),
-                            Icon(
-                              controller.sertakanPayrollPhk.value ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                              color: Colors.green.shade700,
-                            ),
-                          ],
-                        ),
-                      ),
+              // 2. PAYROLL PHK (BISA LEBIH DARI 1 PERIODE)
+              Obx(() => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int idx = 0; idx < controller.listPayrollPhkForms.length; idx++) ...[
+                    if (idx > 0) const SizedBox(height: 15),
+                    _buildPayrollPhkCard(
+                      context,
+                      controller,
+                      idx,
+                      controller.listPayrollPhkForms[idx],
+                      labelWidth,
+                      stylePenghasilan,
+                      stylePotongan,
                     ),
-                    if (controller.sertakanPayrollPhk.value) ...[
-                    // Periode Payroll & Periode Gaji (Row 1)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(15, 11, 10, 0),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: labelWidth,
-                                  padding: const EdgeInsets.only(right: 15),
-                                  child: const Text('Periode Payroll'),
-                                ),
-                                Expanded(
-                                  child: GetBuilder<KaryawanControl>(
-                                    builder: (_) => AFwidget.comboField(
-                                      value: controller.bulanPhk.label,
-                                      label: '',
-                                      onTap: () async {
-                                        var a = await controller.pilihBulan(value: controller.bulanPhk.value);
-                                        if(a != null && a.value != controller.bulanPhk.value) {
-                                          controller.bulanPhk = a;
-                                          int vTahun = AFconvert.keInt(controller.tahunPhk.value);
-                                          int vBulan = AFconvert.keInt(a.value);
-                                          int prevBulan = vBulan == 1 ? 12 : vBulan - 1;
-                                          int prevTahun = vBulan == 1 ? vTahun - 1 : vTahun;
-                                          controller.txtPayrollPhkTglAwal.text = AFconvert.matYMD(DateTime(prevTahun, prevBulan, 19));
-                                          controller.txtPayrollPhkTglAkhir.text = AFconvert.matYMD(DateTime(vTahun, vBulan, 18));
-                                          controller.txtPayrollPhkTglGajiAwal.text = AFconvert.matYMD(DateTime(prevTahun, prevBulan, 26));
-                                          controller.txtPayrollPhkTglGajiAkhir.text = AFconvert.matYMD(DateTime(vTahun, vBulan, 25));
-                                          controller.update();
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 15),
-                                Expanded(
-                                  child: GetBuilder<KaryawanControl>(
-                                    builder: (_) => AFwidget.comboField(
-                                      value: controller.tahunPhk.label,
-                                      label: '',
-                                      onTap: () async {
-                                        var a = await controller.pilihTahun(value: controller.tahunPhk.value);
-                                        if(a != null && a.value != controller.tahunPhk.value) {
-                                          controller.tahunPhk = a;
-                                          int vTahun = AFconvert.keInt(a.value);
-                                          int vBulan = AFconvert.keInt(controller.bulanPhk.value);
-                                          int prevBulan = vBulan == 1 ? 12 : vBulan - 1;
-                                          int prevTahun = vBulan == 1 ? vTahun - 1 : vTahun;
-                                          controller.txtPayrollPhkTglAwal.text = AFconvert.matYMD(DateTime(prevTahun, prevBulan, 19));
-                                          controller.txtPayrollPhkTglAkhir.text = AFconvert.matYMD(DateTime(vTahun, vBulan, 18));
-                                          controller.txtPayrollPhkTglGajiAwal.text = AFconvert.matYMD(DateTime(prevTahun, prevBulan, 26));
-                                          controller.txtPayrollPhkTglGajiAkhir.text = AFconvert.matYMD(DateTime(vTahun, vBulan, 25));
-                                          controller.update();
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 11, 15, 0),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: labelWidth,
-                                  padding: const EdgeInsets.only(right: 15),
-                                  child: const Text('Periode Gaji'),
-                                ),
-                                Expanded(
-                                  child: AFwidget.textField(
-                                    marginTop: 0,
-                                    controller: controller.txtPayrollPhkTglGajiAwal,
-                                    readOnly: true,
-                                    prefixIcon: const Icon(Icons.calendar_month),
-                                    ontap: () async {
-                                      var a = await AFwidget.pickDate(
-                                        context: context,
-                                        initialDate: AFconvert.keTanggal(controller.txtPayrollPhkTglGajiAwal.text),
-                                      );
-                                      if(a != null) {
-                                        controller.txtPayrollPhkTglGajiAwal.text = AFconvert.matYMD(a);
-                                      }
-                                    },
-                                  ),
-                                ),
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 8),
-                                  child: Text('s/d', textAlign: TextAlign.center),
-                                ),
-                                Expanded(
-                                  child: AFwidget.textField(
-                                    marginTop: 0,
-                                    controller: controller.txtPayrollPhkTglGajiAkhir,
-                                    readOnly: true,
-                                    prefixIcon: const Icon(Icons.calendar_month),
-                                    ontap: () async {
-                                      var a = await AFwidget.pickDate(
-                                        context: context,
-                                        initialDate: AFconvert.keTanggal(controller.txtPayrollPhkTglGajiAkhir.text),
-                                      );
-                                      if(a != null) {
-                                        controller.txtPayrollPhkTglGajiAkhir.text = AFconvert.matYMD(a);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    // Kehadiran (Hari) & Periode Cut-Off (Row 2)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: AFwidget.barisText(
-                            label: 'Kehadiran (Hari)',
-                            controller: controller.txtPayrollPhkHariMakan,
-                            isNumber: true,
-                            onchanged: (nilai) {
-                              if (controller.current.upah.makanHarian) {
-                                var jumlah = AFconvert.keInt(nilai) * controller.current.upah.uangMakan;
-                                controller.txtPayrollPhkUangMakanJumlah.text = AFconvert.matNumber(jumlah);
-                                controller.hitungPayrollPhkPenerimaanBersih(nilai);
-                              }
-                            },
-                            labelWidth: labelWidth,
-                            paddingLeft: 15,
-                            paddingRight: 10,
-                          ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 11, 15, 0),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: labelWidth,
-                                  padding: const EdgeInsets.only(right: 15),
-                                  child: const Text('Periode Cut-Off'),
-                                ),
-                                Expanded(
-                                  child: AFwidget.textField(
-                                    marginTop: 0,
-                                    controller: controller.txtPayrollPhkTglAwal,
-                                    readOnly: true,
-                                    prefixIcon: const Icon(Icons.calendar_month),
-                                    ontap: () async {
-                                      var a = await AFwidget.pickDate(
-                                        context: context,
-                                        initialDate: AFconvert.keTanggal(controller.txtPayrollPhkTglAwal.text),
-                                      );
-                                      if(a != null) {
-                                        controller.txtPayrollPhkTglAwal.text = AFconvert.matYMD(a);
-                                      }
-                                    },
-                                  ),
-                                ),
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 8),
-                                  child: Text('s/d', textAlign: TextAlign.center),
-                                ),
-                                Expanded(
-                                  child: AFwidget.textField(
-                                    marginTop: 0,
-                                    controller: controller.txtPayrollPhkTglAkhir,
-                                    readOnly: true,
-                                    prefixIcon: const Icon(Icons.calendar_month),
-                                    ontap: () async {
-                                      var a = await AFwidget.pickDate(
-                                        context: context,
-                                        initialDate: AFconvert.keTanggal(controller.txtPayrollPhkTglAkhir.text),
-                                      );
-                                      if(a != null) {
-                                        controller.txtPayrollPhkTglAkhir.text = AFconvert.matYMD(a);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    AFwidget.barisText(
-                      label: 'Keterangan Payroll',
-                      controller: controller.txtPayrollPhkKeterangan,
-                      isTextArea: true,
-                      labelWidth: labelWidth,
-                      paddingLeft: 15,
-                      paddingRight: 15,
-                    ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1),
-                    const SizedBox(height: 6),
-
-                    // 2 KOLOM UTAMA: PENGHASILAN (KIRI) & POTONGAN (KANAN)
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // KOLOM KIRI: A. PENGHASILAN
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                AFwidget.barisInfo(
-                                  label: 'A. PENGHASILAN',
-                                  labelWidth: labelWidth,
-                                  labelSyle: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.bold),
-                                  paddingTop: 8,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Gaji Pokok',
-                                  controller: controller.txtPayrollPhkGaji,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Kenaikan Gaji',
-                                  controller: controller.txtPayrollPhkKenaikanGaji,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-
-                                AFwidget.barisText(
-                                  label: 'U/makan & Transport',
-                                  controller: controller.txtPayrollPhkUangMakanJumlah,
-                                  isNumber: true,
-                                  readOnly: controller.current.upah.makanHarian,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Overtime Fratekindo',
-                                  controller: controller.txtPayrollPhkOvertimeFjg,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Overtime Customer',
-                                  controller: controller.txtPayrollPhkOvertimeCus,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Reimbursement Medical',
-                                  controller: controller.txtPayrollPhkMedical,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Tunjangan Hari Raya',
-                                  controller: controller.txtPayrollPhkThr,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Bonus',
-                                  controller: controller.txtPayrollPhkBonus,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Insentif',
-                                  controller: controller.txtPayrollPhkInsentif,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Telkomsel',
-                                  controller: controller.txtPayrollPhkTelkomsel,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Lain-Lain',
-                                  controller: controller.txtPayrollPhkLain,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Keterangan Lain-Lain',
-                                  controller: controller.txtKetLain,
-                                  isTextArea: true,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePenghasilan,
-                                  paddingLeft: 15,
-                                  paddingRight: 10,
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          VerticalDivider(width: 1, thickness: 1, color: Colors.grey.shade300),
-
-                          // KOLOM KANAN: B. POTONGAN
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                AFwidget.barisInfo(
-                                  label: 'B. POTONGAN',
-                                  labelWidth: labelWidth,
-                                  labelSyle: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.bold),
-                                  paddingTop: 8,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                                GetBuilder<KaryawanControl>(
-                                  builder: (_) {
-                                    if (!controller.current.upah.makanHarian) return const SizedBox.shrink();
-                                    return Padding(
-                                      padding: const EdgeInsets.fromLTRB(10, 11, 15, 0),
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                            width: labelWidth,
-                                            padding: const EdgeInsets.only(right: 15),
-                                            child: Text('Terlambat Hadir 25%', style: stylePotongan),
-                                          ),
-                                          Expanded(
-                                            flex: 1,
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                const Text('Hari :'),
-                                                AFwidget.textField(
-                                                  marginTop: 0,
-                                                  controller: controller.txtPayrollPhkPot25hari,
-                                                  inputformatters: [
-                                                    CurrencyTextInputFormatter.currency(
-                                                      symbol: '',
-                                                      decimalDigits: 0,
-                                                    ),
-                                                  ],
-                                                  textAlign: TextAlign.end,
-                                                  onchanged: (nilai) {
-                                                    var jumlah = (controller.current.upah.uangMakan / 4) * AFconvert.keInt(nilai);
-                                                    controller.txtPayrollPhkPot25jumlah.text = AFconvert.matNumber(jumlah.round());
-                                                    controller.hitungPayrollPhkPenerimaanBersih(nilai);
-                                                  },
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            flex: 3,
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                const Text('Jumlah IDR :'),
-                                                AFwidget.textField(
-                                                  readOnly: true,
-                                                  marginTop: 0,
-                                                  controller: controller.txtPayrollPhkPot25jumlah,
-                                                  inputformatters: [
-                                                    CurrencyTextInputFormatter.currency(
-                                                      symbol: '',
-                                                      decimalDigits: 0,
-                                                    ),
-                                                  ],
-                                                  textAlign: TextAlign.end,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Pemakaian Telepon',
-                                  controller: controller.txtPayrollPhkPotTelepon,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePotongan,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Pemakaian Bensin',
-                                  controller: controller.txtPayrollPhkPotBensin,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePotongan,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Pinjaman Kas',
-                                  controller: controller.txtPayrollPhkPotKas,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePotongan,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Pinjaman Cicilan',
-                                  controller: controller.txtPayrollPhkPotCicilan,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePotongan,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'BPJS Kesehatan',
-                                  controller: controller.txtPayrollPhkPotBpjs,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePotongan,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(10, 11, 15, 0),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Container(
-                                        width: labelWidth,
-                                        padding: const EdgeInsets.only(right: 15),
-                                        child: Text('Unpaid Leave', style: stylePotongan),
-                                      ),
-                                      Expanded(
-                                        flex: 1,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            const Text('Hari :'),
-                                            AFwidget.textField(
-                                              marginTop: 0,
-                                              controller: controller.txtPayrollPhkPotCutiHari,
-                                              inputformatters: [
-                                                CurrencyTextInputFormatter.currency(
-                                                  symbol: '',
-                                                  decimalDigits: 0,
-                                                ),
-                                              ],
-                                              textAlign: TextAlign.end,
-                                              onchanged: (nilai) {
-                                                var jumlah = (controller.current.upah.gaji / 21) * AFconvert.keInt(nilai);
-                                                controller.txtPayrollPhkPotCutiJumlah.text = AFconvert.matNumber(jumlah.round());
-                                                controller.hitungPayrollPhkPenerimaanBersih(nilai);
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        flex: 3,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            const Text('Jumlah IDR :'),
-                                            AFwidget.textField(
-                                              readOnly: true,
-                                              marginTop: 0,
-                                              controller: controller.txtPayrollPhkPotCutiJumlah,
-                                              inputformatters: [
-                                                CurrencyTextInputFormatter.currency(
-                                                  symbol: '',
-                                                  decimalDigits: 0,
-                                                ),
-                                              ],
-                                              textAlign: TextAlign.end,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(10, 11, 15, 0),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Container(
-                                        width: labelWidth,
-                                        padding: const EdgeInsets.only(right: 15),
-                                        child: Text('Kompensasi Hadir', style: stylePotongan),
-                                      ),
-                                      Expanded(
-                                        flex: 1,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            const Text('Jam :'),
-                                            AFwidget.textField(
-                                              marginTop: 0,
-                                              controller: controller.txtPayrollPhkPotKompensasiJam,
-                                              textAlign: TextAlign.end,
-                                              onchanged: (nilai) {
-                                                var jumlah = (controller.current.upah.gaji / 168) * AFconvert.keDouble(nilai);
-                                                controller.txtPayrollPhkPotKompensasiJumlah.text = AFconvert.matNumber(jumlah.round());
-                                                controller.hitungPayrollPhkPenerimaanBersih(nilai);
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        flex: 3,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            const Text('Jumlah IDR :'),
-                                            AFwidget.textField(
-                                              readOnly: true,
-                                              marginTop: 0,
-                                              controller: controller.txtPayrollPhkPotKompensasiJumlah,
-                                              inputformatters: [
-                                                CurrencyTextInputFormatter.currency(
-                                                  symbol: '',
-                                                  decimalDigits: 0,
-                                                ),
-                                              ],
-                                              textAlign: TextAlign.end,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Lain-Lain',
-                                  controller: controller.txtPayrollPhkPotLain,
-                                  isNumber: true,
-                                  onchanged: controller.hitungPayrollPhkPenerimaanBersih,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePotongan,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                                AFwidget.barisText(
-                                  label: 'Keterangan Lain-Lain',
-                                  controller: controller.txtKetPotLain,
-                                  isTextArea: true,
-                                  labelWidth: labelWidth,
-                                  labelStyle: stylePotongan,
-                                  paddingLeft: 10,
-                                  paddingRight: 15,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ],
                   ],
-                ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(15, 12, 15, 0),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: OutlinedButton.icon(
+                        onPressed: controller.tambahPayrollPhkForm,
+                        icon: const Icon(Icons.add, color: Colors.green),
+                        label: Text(
+                          'Tambah Payroll PHK Periode Lainnya',
+                          style: TextStyle(color: Colors.green.shade800, fontWeight: FontWeight.w600),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 42),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          side: BorderSide(color: Colors.green.shade500),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                          backgroundColor: Colors.green.shade50,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               )),
 
               // 3. RINGKASAN TOTAL (4 KOLOM)
@@ -1268,16 +1365,14 @@ class PhkFormBody extends StatelessWidget {
                         bool adaDataSlip;
                         if (isHistoryEdit && historyPhk != null) {
                           adaDataSlip = historyPhk!.uangPhkId.isNotEmpty ||
-                              historyPhk!.payrollPhkId.isNotEmpty ||
+                              historyPhk!.payrollPhks.isNotEmpty ||
                               historyPhk!.uangPhk.id.isNotEmpty ||
-                              historyPhk!.payrollPhk.id.isNotEmpty ||
                               controller.sertakanKalkulasiPhk.value ||
                               controller.sertakanPayrollPhk.value;
                         } else {
                           adaDataSlip = controller.current.phk.uangPhkId.isNotEmpty ||
-                              controller.current.phk.payrollPhkId.isNotEmpty ||
-                              controller.current.phk.uangPhk.id.isNotEmpty ||
-                              controller.current.phk.payrollPhk.id.isNotEmpty;
+                              controller.current.phk.payrollPhks.isNotEmpty ||
+                              controller.current.phk.uangPhk.id.isNotEmpty;
                         }
                         if (adaDataSlip) {
                           return Row(
@@ -1432,7 +1527,7 @@ void showDialogHistoryPhk(BuildContext context, KaryawanControl controller) {
                         final tglAwal = phk.tanggalAwal != null ? AFconvert.matYMD(phk.tanggalAwal) : '-';
                         final tglAkhir = phk.tanggalAKhir != null ? AFconvert.matYMD(phk.tanggalAKhir) : '-';
                         final hasUangPhk = phk.uangPhk.id.isNotEmpty || phk.uangPhkId.isNotEmpty;
-                        final hasPayrollPhk = phk.payrollPhk.id.isNotEmpty || phk.payrollPhkId.isNotEmpty;
+                        final hasPayrollPhk = phk.payrollPhks.isNotEmpty;
 
                         return Container(
                           padding: const EdgeInsets.all(14),
@@ -1579,7 +1674,7 @@ void showDialogHistoryPhk(BuildContext context, KaryawanControl controller) {
                                           border: Border.all(color: Colors.teal.shade200),
                                         ),
                                         child: Text(
-                                          'Payroll PHK: Rp ${AFconvert.matNumber(phk.payrollPhk.totalDiterima)}',
+                                          'Payroll PHK (${phk.payrollPhks.length} periode): Rp ${AFconvert.matNumber(phk.payrollPhks.fold<int>(0, (s, e) => s + e.totalDiterima))}',
                                           style: TextStyle(color: Colors.teal.shade800, fontSize: 12, fontWeight: FontWeight.bold),
                                         ),
                                       ),
