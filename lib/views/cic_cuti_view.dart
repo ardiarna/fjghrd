@@ -1,4 +1,3 @@
-import 'package:fjghrd/controllers/home_control.dart' as fjghrd;
 import 'package:fjghrd/views/cuti_view.dart' as fjghrd3;
 import 'package:fjghrd/views/cic_karyawan_view.dart';
 
@@ -24,7 +23,6 @@ class CicCutiView extends StatelessWidget {
   CicCutiView({super.key});
 
   void dialogJadwalCuti(BuildContext context) {
-    final controller = Get.find<CicCutiControl>();
     AFwidget.dialog(
       contentPadding: EdgeInsets.zero,
       backgroundColor: Colors.transparent,
@@ -77,7 +75,6 @@ class CicCutiView extends StatelessWidget {
   }
 
   void dialogListCuti(BuildContext context) {
-    final controller = Get.find<CicCutiControl>();
     controller.filterTahunAwal = controller.filterTahun;
     controller.filterTahunAkhir = controller.filterTahun;
     AFwidget.dialog(
@@ -192,7 +189,6 @@ class CicCutiView extends StatelessWidget {
   }
 
   void dialogCutiTanpaPotongan(BuildContext context) {
-    final controller = Get.find<CicCutiControl>();
     controller.filterTahunAwal = controller.filterTahun;
     controller.filterTahunAkhir = controller.filterTahun;
     AFwidget.dialog(
@@ -307,7 +303,6 @@ class CicCutiView extends StatelessWidget {
   }
 
   void dialogUnpaidLeave(BuildContext context) {
-    final controller = Get.find<CicCutiControl>();
     controller.filterTahunAwal = controller.filterTahun;
     controller.filterTahunAkhir = controller.filterTahun;
     AFwidget.dialog(
@@ -425,6 +420,7 @@ class CicCutiView extends StatelessWidget {
   final CicCutiControl controller = Get.isRegistered<CicCutiControl>()
       ? Get.find<CicCutiControl>()
       : Get.put(CicCutiControl());
+  final HomeControl homeControl = Get.find<HomeControl>();
 
   List<PlutoRow> _buildRows(List<Cuti> rowData) {
     return List.generate(
@@ -678,8 +674,8 @@ class CicCutiView extends StatelessWidget {
           title: 'CIC CUTI & IJIN',
           icon: Icons.beach_access,
           onBack: () {
-            Get.find<fjghrd.HomeControl>().kontener = fjghrd3.CutiView();
-            Get.find<fjghrd.HomeControl>().update();
+            homeControl.kontener = fjghrd3.CutiView();
+            homeControl.update();
           },
           children: [
             _tombol(
@@ -703,24 +699,24 @@ class CicCutiView extends StatelessWidget {
               label: 'Jatah Tahunan',
               icon: Icons.date_range,
               onPressed: () {
-                Get.find<HomeControl>().kontener = CicJatahCutiTahunanView();
-                Get.find<HomeControl>().update();
+                homeControl.kontener = CicJatahCutiTahunanView();
+                homeControl.update();
               },
             ),
             _tombol(
               label: 'Jenis Cuti Khusus',
               icon: Icons.category_outlined,
               onPressed: () {
-                Get.find<HomeControl>().kontener = CicJenisCutiKhususView();
-                Get.find<HomeControl>().update();
+                homeControl.kontener = CicJenisCutiKhususView();
+                homeControl.update();
               },
             ),
             _tombol(
               label: 'Data Karyawan',
               icon: Icons.people_alt,
               onPressed: () {
-                Get.find<HomeControl>().kontener = CicKaryawanView();
-                Get.find<HomeControl>().update();
+                homeControl.kontener = CicKaryawanView();
+                homeControl.update();
               },
             ),
             const SizedBox(width: 20),

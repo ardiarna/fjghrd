@@ -16,6 +16,7 @@ class CicCutiMasalControl extends GetxController {
   CicCutiMasalControl({this.editId});
 
   final CicCutiRepository repo = CicCutiRepository();
+  CicCutiControl get _cicCutiControl => Get.find<CicCutiControl>();
   
   late Opsi filterTahun;
   List<Opsi> listTahun = [];
@@ -50,7 +51,8 @@ class CicCutiMasalControl extends GetxController {
     
     // Get year from CicCutiControl if exists
     if(Get.isRegistered<CicCutiControl>()) {
-      filterTahun = Opsi(value: Get.find<CicCutiControl>().filterTahun.value, label: Get.find<CicCutiControl>().filterTahun.label);
+      final cutiFilterTahun = _cicCutiControl.filterTahun;
+      filterTahun = Opsi(value: cutiFilterTahun.value, label: cutiFilterTahun.label);
     } else {
       filterTahun = Opsi(value: DateTime.now().year.toString(), label: DateTime.now().year.toString());
     }
@@ -419,7 +421,7 @@ class CicCutiMasalControl extends GetxController {
         Get.back(); // Close the page
         AFwidget.snackbar(hasil.message);
         if(Get.isRegistered<CicCutiControl>()) {
-          Get.find<CicCutiControl>().loadCutis();
+          _cicCutiControl.loadCutis();
         }
       } else {
         AFwidget.formWarning(label: hasil.message);
@@ -536,7 +538,7 @@ class CicCutiMasalControl extends GetxController {
       Get.back(); // close page
       AFwidget.snackbar('Berhasil dihapus');
       if (Get.isRegistered<CicCutiControl>()) {
-          Get.find<CicCutiControl>().loadCutis();
+          _cicCutiControl.loadCutis();
       }
     } else {
       AFwidget.snackbar(hasil.message);

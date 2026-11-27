@@ -16,6 +16,7 @@ class CutiMasalControl extends GetxController {
   CutiMasalControl({this.editId});
 
   final CutiRepository repo = CutiRepository();
+  CutiControl get _cutiControl => Get.find<CutiControl>();
   
   late Opsi filterTahun;
   List<Opsi> listTahun = [];
@@ -50,7 +51,8 @@ class CutiMasalControl extends GetxController {
     
     // Get year from CutiControl if exists
     if(Get.isRegistered<CutiControl>()) {
-      filterTahun = Opsi(value: Get.find<CutiControl>().filterTahun.value, label: Get.find<CutiControl>().filterTahun.label);
+      final cutiFilterTahun = _cutiControl.filterTahun;
+      filterTahun = Opsi(value: cutiFilterTahun.value, label: cutiFilterTahun.label);
     } else {
       filterTahun = Opsi(value: DateTime.now().year.toString(), label: DateTime.now().year.toString());
     }
@@ -419,7 +421,7 @@ class CutiMasalControl extends GetxController {
         Get.back(); // Close the page
         AFwidget.snackbar(hasil.message);
         if(Get.isRegistered<CutiControl>()) {
-          Get.find<CutiControl>().loadCutis();
+          _cutiControl.loadCutis();
         }
       } else {
         AFwidget.formWarning(label: hasil.message);
@@ -536,7 +538,7 @@ class CutiMasalControl extends GetxController {
       Get.back(); // close page
       AFwidget.snackbar('Berhasil dihapus');
       if (Get.isRegistered<CutiControl>()) {
-          Get.find<CutiControl>().loadCutis();
+          _cutiControl.loadCutis();
       }
     } else {
       AFwidget.snackbar(hasil.message);

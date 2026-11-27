@@ -1,4 +1,3 @@
-import 'package:fjghrd/controllers/home_control.dart' as fjghrd;
 import 'package:fjghrd/views/cic_cuti_view.dart' as fjghrd2;
 
 import 'package:fjghrd/controllers/cuti_control.dart';
@@ -25,6 +24,7 @@ class CutiView extends StatelessWidget {
   final CutiControl controller = Get.isRegistered<CutiControl>()
       ? Get.find<CutiControl>()
       : Get.put(CutiControl());
+  final HomeControl homeControl = Get.find<HomeControl>();
 
   List<PlutoRow> _buildRows(List<Cuti> rowData) {
     return List.generate(
@@ -299,16 +299,16 @@ class CutiView extends StatelessWidget {
               label: 'Jatah Cuti Tahunan',
               icon: Icons.date_range,
               onPressed: () {
-                Get.find<HomeControl>().kontener = JatahCutiTahunanView();
-                Get.find<HomeControl>().update();
+                homeControl.kontener = JatahCutiTahunanView();
+                homeControl.update();
               },
             ),
             _tombol(
               label: 'Jenis Cuti Khusus',
               icon: Icons.category_outlined,
               onPressed: () {
-                Get.find<HomeControl>().kontener = JenisCutiKhususView();
-                Get.find<HomeControl>().update();
+                homeControl.kontener = JenisCutiKhususView();
+                homeControl.update();
               },
             ),
             const SizedBox(width: 20),
@@ -342,8 +342,8 @@ class CutiView extends StatelessWidget {
               label: 'CIC',
               icon: Icons.business,
               onPressed: () {
-                Get.find<fjghrd.HomeControl>().kontener = fjghrd2.CicCutiView();
-                Get.find<fjghrd.HomeControl>().update();
+                homeControl.kontener = fjghrd2.CicCutiView();
+                homeControl.update();
               },
             ),
           ],

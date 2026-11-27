@@ -16,6 +16,7 @@ import 'package:fjghrd/controllers/auth_control.dart';
 
 class CicCutiControl extends GetxController {
   final authControl = Get.find<AuthControl>();
+  cuti_masal.CicCutiMasalControl get _cicCutiMasalControl => Get.find<cuti_masal.CicCutiMasalControl>();
   final CicCutiRepository repo = CicCutiRepository();
   RxList<Cuti> listCuti = <Cuti>[].obs;
   RxBool isLoading = false.obs;
@@ -440,7 +441,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
         loadJatah();
         if (Get.isRegistered<cuti_masal.CicCutiMasalControl>()) {
           if (selectedKaryawanJatah != null) {
-            Get.find<cuti_masal.CicCutiMasalControl>().loadSingleInfoMasal(selectedKaryawanJatah!.value);
+            _cicCutiMasalControl.loadSingleInfoMasal(selectedKaryawanJatah!.value);
           }
         }
         Get.back(); // Close the jatah form dialog
@@ -814,7 +815,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
         clearForm();
         loadCutis();
         if (Get.isRegistered<cuti_masal.CicCutiMasalControl>()) {
-            Get.find<cuti_masal.CicCutiMasalControl>().loadDataEdit();
+            _cicCutiMasalControl.loadDataEdit();
         }
         Get.back(); // close dialog/form
         AFwidget.snackbar('Form berhasil disimpan');
@@ -833,7 +834,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
         if(hasil.success) {
           loadCutis();
           if (Get.isRegistered<cuti_masal.CicCutiMasalControl>()) {
-              Get.find<cuti_masal.CicCutiMasalControl>().loadDataEdit();
+              _cicCutiMasalControl.loadDataEdit();
           }
           Get.back();
           Get.back();
