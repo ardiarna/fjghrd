@@ -58,6 +58,7 @@ class KaryawanControl extends GetxController {
   RxBool isLoadingKaryawan = true.obs;
   RxBool isLoadingCalon = false.obs;
   RxBool isLoadingMantan = false.obs;
+  RxBool isLoadingPayroll = false.obs;
   bool isLoadingBeranda = true;
   bool isLoadingDemografi = false;
   bool isDemografiLoaded = false;
@@ -669,33 +670,38 @@ class KaryawanControl extends GetxController {
   }
 
   Future<void> loadPayrolls() async {
-    listPayroll.clear();
-    var hasil = await _repo.payrollFindAll(id: current.id, tahun: filterTahun.value);
-    if (hasil.success) {
-      for (var data in hasil.daftar) {
-        listPayroll.add(Payroll.fromMap(data));
+    isLoadingPayroll.value = true;
+    try {
+      listPayroll.clear();
+      var hasil = await _repo.payrollFindAll(id: current.id, tahun: filterTahun.value);
+      if (hasil.success) {
+        for (var data in hasil.daftar) {
+          listPayroll.add(Payroll.fromMap(data));
+        }
       }
-    }
-    
-    // Load cuti for this user too
-    listCutiKaryawan.clear();
-    totalHakCuti = 0;
-    var cutiRepo = CutiRepository();
-    
-    var hasilInfo = await cutiRepo.fetchInfo(karyawanId: current.id, tahun: filterTahun.value);
-    if(hasilInfo.success && hasilInfo.data['kuota'] != null) {
-      totalHakCuti = hasilInfo.data['kuota']['total_hak_cuti'] ?? 0;
-    }
 
-    var hasilCuti = await cutiRepo.findAll(tahun: filterTahun.value, karyawanId: current.id);
-    if (hasilCuti.success) {
-      for (var data in hasilCuti.daftar) {
-        var c = Cuti.fromMap(data);
-        listCutiKaryawan.add(c);
+      // Load cuti for this user too
+      listCutiKaryawan.clear();
+      totalHakCuti = 0;
+      var cutiRepo = CutiRepository();
+
+      var hasilInfo = await cutiRepo.fetchInfo(karyawanId: current.id, tahun: filterTahun.value);
+      if(hasilInfo.success && hasilInfo.data['kuota'] != null) {
+        totalHakCuti = hasilInfo.data['kuota']['total_hak_cuti'] ?? 0;
       }
+
+      var hasilCuti = await cutiRepo.findAll(tahun: filterTahun.value, karyawanId: current.id);
+      if (hasilCuti.success) {
+        for (var data in hasilCuti.daftar) {
+          var c = Cuti.fromMap(data);
+          listCutiKaryawan.add(c);
+        }
+      }
+
+      update(['detail_karyawan']);
+    } finally {
+      isLoadingPayroll.value = false;
     }
-    
-    update(['detail_karyawan']);
   }
 
   void ubahForm(String id, String statusAktif) {

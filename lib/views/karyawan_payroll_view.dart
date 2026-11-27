@@ -103,36 +103,40 @@ class KaryawanPayrollView extends StatelessWidget {
           ],
         ),
           Expanded(
-            child: Scrollbar(
-              thumbVisibility: true,
-              controller: controller.scrollPayroll,
-              child: SingleChildScrollView(
-                controller: controller.scrollPayroll,
-                child: Column(
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      decoration: const BoxDecoration(
-                        image: bgLineBlue,
-                      ),
-                      child: Obx(() {
-                          if (controller.authControl.user.role == 'user') {
-                            return _buildListCutiPerTanggal();
-                          }
-                          return Wrap(
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: controller.listPayroll.map((e) {
-                              return boxKonten(context, e);
-                            }).toList(),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                image: bgLineBlue,
               ),
+              child: Obx(() {
+                if (controller.isLoadingPayroll.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return Scrollbar(
+                  thumbVisibility: true,
+                  controller: controller.scrollPayroll,
+                  child: SingleChildScrollView(
+                    controller: controller.scrollPayroll,
+                    child: Column(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          child: controller.authControl.user.role == 'user'
+                              ? _buildListCutiPerTanggal()
+                              : Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: controller.listPayroll.map((e) {
+                                    return boxKonten(context, e);
+                                  }).toList(),
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
             ),
           ),
         ],

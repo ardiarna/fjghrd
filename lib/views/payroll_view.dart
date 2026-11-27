@@ -136,31 +136,33 @@ class PayrollView extends StatelessWidget {
             decoration: const BoxDecoration(
               image: bgLineBlue,
             ),
-            child: Scrollbar(
-              thumbVisibility: true,
-              controller: controller.scrollPayroll,
-              child: SingleChildScrollView(
+            child: Obx(() {
+              if (controller.isLoadingPayroll.value) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return Scrollbar(
+                thumbVisibility: true,
                 controller: controller.scrollPayroll,
-                child: Column(
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      child: Obx(() {
-                          return Wrap(
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: controller.listPayroll.map((e) {
-                              return boxKonten(e);
-                            }).toList(),
-                          );
-                        }
+                child: SingleChildScrollView(
+                  controller: controller.scrollPayroll,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: controller.listPayroll.map((e) {
+                            return boxKonten(e);
+                          }).toList(),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            }),
           ),
         ),
       ],

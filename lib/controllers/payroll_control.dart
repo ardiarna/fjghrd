@@ -33,6 +33,7 @@ class PayrollControl extends GetxController {
   final DateTime _now = DateTime.now();
 
   RxList<Payroll> listPayroll = <Payroll>[].obs;
+  RxBool isLoadingPayroll = false.obs;
   RxList<Payroll> listDetilPayroll = <Payroll>[].obs;
   RxBool isLoadingDetil = false.obs;
   List<Karyawan> listKaryawan = [];
@@ -81,11 +82,16 @@ class PayrollControl extends GetxController {
   late Opsi bulan;
 
   Future<void> loadPayrolls() async {
-    var hasil = await _payrollRepo.findAll(tahun: filterTahun.value);
-    if (hasil.success) {
-      var tempList = hasil.daftar.map((data) => Payroll.fromMap(data)).toList();
-      tempList.sort((a, b) => b.bulan.compareTo(a.bulan));
-      listPayroll.assignAll(tempList);
+    isLoadingPayroll.value = true;
+    try {
+      var hasil = await _payrollRepo.findAll(tahun: filterTahun.value);
+      if (hasil.success) {
+        var tempList = hasil.daftar.map((data) => Payroll.fromMap(data)).toList();
+        tempList.sort((a, b) => b.bulan.compareTo(a.bulan));
+        listPayroll.assignAll(tempList);
+      }
+    } finally {
+      isLoadingPayroll.value = false;
     }
   }
 
