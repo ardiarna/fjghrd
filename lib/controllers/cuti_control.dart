@@ -20,6 +20,7 @@ class CutiControl extends GetxController {
   final CutiRepository repo = CutiRepository();
   RxList<Cuti> listCuti = <Cuti>[].obs;
   RxBool isLoading = false.obs;
+  bool cutiMasalPotongJatah = true;
 
   RxList<JatahCutiTahunan> listJatah = <JatahCutiTahunan>[].obs;
   RxBool isLoadingJatah = false.obs;
@@ -109,6 +110,49 @@ class CutiControl extends GetxController {
     loadCutis();
     loadKaryawan();
     loadJenisKhusus();
+    loadPengaturanCutiMasal();
+  }
+
+  Future<void> loadPengaturanCutiMasal() async {
+    try {
+      var hasil = await AFdatabase.send(url: 'pengaturan/CUTI_MASAL_POTONG_JATAH');
+      if (hasil.success) {
+        final val = (hasil.data['nilai']?.toString() ?? 'Y').toUpperCase();
+        cutiMasalPotongJatah = val == 'Y' || val == 'TRUE' || val == '1';
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+  Future<void> simpanPengaturanCutiMasal(bool potongJatah) async {
+    AFwidget.loading();
+    try {
+      var hasil = await AFdatabase.send(
+        url: 'pengaturan',
+        methodeRequest: MethodeRequest.post,
+        body: {
+          'kode': 'CUTI_MASAL_POTONG_JATAH',
+          'nilai': potongJatah ? 'Y' : 'N',
+        },
+        contentIsJson: true,
+      );
+      Get.back();
+      if (hasil.success) {
+        cutiMasalPotongJatah = potongJatah;
+        Get.back();
+        if (Get.isRegistered<cuti_masal.CutiMasalControl>()) {
+          _cutiMasalControl.loadPengaturanCutiMasal();
+        }
+        await loadCutis();
+        AFwidget.snackbar(hasil.message);
+      } else {
+        AFwidget.formWarning(label: hasil.message);
+      }
+    } catch (e) {
+      Get.back();
+      AFwidget.formWarning(label: '$e');
+    }
   }
 
   @override

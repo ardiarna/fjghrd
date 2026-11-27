@@ -20,14 +20,6 @@ class CicCutiMasalView extends StatelessWidget {
                 title: 'FORM CUTI MASAL CIC',
                 icon: Icons.groups,
                 onBack: () => Get.back(),
-                children: [
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () => _showPengaturanDialog(context, controller),
-                    icon: const Icon(Icons.settings, color: Colors.white),
-                    tooltip: 'Pengaturan Cuti Masal',
-                  ),
-                ],
               ),
               _buildTopSection(context, controller),
               if (controller.isGenerated)
@@ -480,76 +472,6 @@ class CicCutiMasalView extends StatelessWidget {
             ],
           );
         }
-      ),
-    );
-  }
-
-  void _showPengaturanDialog(BuildContext context, CicCutiMasalControl controller) {
-    bool isPotongJatah = controller.cutiMasalPotongJatah;
-    AFwidget.dialog(
-      barrierDismissible: false,
-      contentPadding: EdgeInsets.zero,
-      backgroundColor: Colors.transparent,
-      Container(
-        width: 460,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.all(Radius.circular(15)),
-        ),
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AFwidget.formHeader('Pengaturan Cuti Masal', icon: Icons.settings),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
-                  child: CheckboxListTile(
-                    value: isPotongJatah,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Cuti masal mengurangi jatah cuti tahunan',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      isPotongJatah
-                          ? 'Aktif: tanggal cuti masal memotong sisa hak cuti tahunan.'
-                          : 'Nonaktif: cuti masal tidak mengurangi sisa hak cuti tahunan.',
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
-                    ),
-                    onChanged: (val) {
-                      setState(() {
-                        isPotongJatah = val ?? true;
-                      });
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 15, 20, 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      AFwidget.tombol(
-                        label: 'Batal',
-                        color: Colors.orange,
-                        onPressed: Get.back,
-                        minimumSize: const Size(110, 40),
-                      ),
-                      const SizedBox(width: 20),
-                      AFwidget.tombol(
-                        label: 'Simpan',
-                        color: Colors.blue,
-                        onPressed: () => controller.simpanPengaturanCutiMasal(isPotongJatah),
-                        minimumSize: const Size(110, 40),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
       ),
     );
   }

@@ -88,7 +88,7 @@ class CicCutiMasalControl extends GetxController {
 
   Future<void> loadPengaturanCutiMasal() async {
     try {
-      var hasil = await AFdatabase.send(url: 'pengaturan/CUTI_MASAL_POTONG_JATAH');
+      var hasil = await AFdatabase.send(url: 'pengaturan/CIC_CUTI_MASAL_POTONG_JATAH');
       if (hasil.success) {
         final val = (hasil.data['nilai']?.toString() ?? 'Y').toUpperCase();
         cutiMasalPotongJatah = val == 'Y' || val == 'TRUE' || val == '1';
@@ -109,7 +109,7 @@ class CicCutiMasalControl extends GetxController {
         url: 'pengaturan',
         methodeRequest: MethodeRequest.post,
         body: {
-          'kode': 'CUTI_MASAL_POTONG_JATAH',
+          'kode': 'CIC_CUTI_MASAL_POTONG_JATAH',
           'nilai': potongJatah ? 'Y' : 'N',
         },
         contentIsJson: true,
