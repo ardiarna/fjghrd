@@ -781,6 +781,7 @@ class CicCutiView extends StatelessWidget {
                 return AFPlutoGrid(
                   columns: columns,
                   rows: _buildRows(controller.listCuti),
+                  isLoading: controller.isLoading.value,
                   onChanged: (PlutoGridOnChangedEvent event) {},
                   onLoaded: (PlutoGridOnLoadedEvent event) {
                     event.stateManager.setShowColumnFilter(true);

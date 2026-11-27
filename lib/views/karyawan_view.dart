@@ -518,6 +518,7 @@ class KaryawanView extends StatelessWidget {
                 columns: columns,
                 rows: _buildRows(controller.listKaryawan),
                 columnGroups: columnGroups,
+                isLoading: controller.isLoadingKaryawan.value,
                 onChanged: (PlutoGridOnChangedEvent event) {},
                 onLoaded: (PlutoGridOnLoadedEvent event) {
                   controller.gridStateManager = event.stateManager;

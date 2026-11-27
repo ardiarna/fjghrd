@@ -21,6 +21,7 @@ class OvertimeControl extends GetxController {
   final DateTime _now = DateTime.now();
 
   RxList<Overtime> listOvertime = <Overtime>[].obs;
+  RxBool isLoading = false.obs;
   List<Opsi> listKaryawan = [];
   List<Opsi> listJenis = [
     Opsi(value: '', label: 'Semua'),
@@ -41,13 +42,18 @@ class OvertimeControl extends GetxController {
   late Opsi bulan;
 
   Future<void> loadOvertimes() async {
-    var hasil = await _repo.findAll(
-      tahun: filterTahun.value,
-      bulan: filterBulan.value,
-      jenis: filterJenis.value,
-    );
-    if (hasil.success) {
-      listOvertime.assignAll(hasil.daftar.map((data) => Overtime.fromMap(data)).toList());
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll(
+        tahun: filterTahun.value,
+        bulan: filterBulan.value,
+        jenis: filterJenis.value,
+      );
+      if (hasil.success) {
+        listOvertime.assignAll(hasil.daftar.map((data) => Overtime.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

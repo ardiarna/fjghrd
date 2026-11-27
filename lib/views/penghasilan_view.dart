@@ -335,6 +335,7 @@ class PenghasilanView extends StatelessWidget {
                 return AFPlutoGrid(
                   columns: columns,
                   rows: _buildRows(controller.listPenghasilan),
+                  isLoading: controller.isLoading.value,
                   onChanged: (PlutoGridOnChangedEvent event) {},
                   onLoaded: (PlutoGridOnLoadedEvent event) {
                     event.stateManager.setShowColumnFilter(true);

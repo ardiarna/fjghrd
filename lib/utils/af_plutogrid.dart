@@ -31,6 +31,7 @@ class AFPlutoGrid extends StatefulWidget {
   final PlutoColumnMenuDelegate? columnMenuDelegate;
   final PlutoGridConfiguration configuration;
   final PlutoGridMode mode;
+  final bool isLoading;
 
   const AFPlutoGrid({
     super.key,
@@ -54,6 +55,7 @@ class AFPlutoGrid extends StatefulWidget {
     this.columnMenuDelegate,
     this.configuration = const PlutoGridConfiguration(),
     this.mode = PlutoGridMode.normal,
+    this.isLoading = false,
   });
 
   @override
@@ -67,6 +69,9 @@ class _AFPlutoGridState extends State<AFPlutoGrid> {
   @override
   void didUpdateWidget(covariant AFPlutoGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.isLoading != oldWidget.isLoading && _stateManager != null) {
+      _stateManager!.setShowLoading(widget.isLoading);
+    }
     if (!identical(widget.rows, oldWidget.rows)) {
       if (_stateManager != null) {
         _syncRows(widget.rows);
@@ -126,6 +131,9 @@ class _AFPlutoGridState extends State<AFPlutoGrid> {
       columnGroups: widget.columnGroups,
       onLoaded: (event) {
         _stateManager = event.stateManager;
+        if (widget.isLoading) {
+          _stateManager!.setShowLoading(true);
+        }
         if (_pendingRows != null) {
           final pending = _pendingRows!;
           _pendingRows = null;

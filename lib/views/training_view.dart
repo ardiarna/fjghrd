@@ -102,6 +102,7 @@ class TrainingView extends StatelessWidget {
                 return AFPlutoGrid(
                   columns: columns,
                   rows: _buildRows(controller.listTraining),
+                  isLoading: controller.isLoading.value,
                   onChanged: (PlutoGridOnChangedEvent event) {},
                   onLoaded: (PlutoGridOnLoadedEvent event) {
                     event.stateManager.setShowColumnFilter(true);

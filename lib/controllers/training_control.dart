@@ -12,14 +12,19 @@ class TrainingControl extends GetxController {
   final TrainingRepository _repo = TrainingRepository();
 
   RxList<Training> listTraining = <Training>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtUrutan;
 
   Future<void> loadTrainings() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listTraining.assignAll(hasil.daftar.map<Training>((data) => Training.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listTraining.assignAll(hasil.daftar.map<Training>((data) => Training.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

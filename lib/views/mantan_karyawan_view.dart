@@ -363,6 +363,7 @@ class MantanKaryawanView extends StatelessWidget {
                 columns: columns,
                 rows: _buildRows(controller.listMantanKaryawan),
                 columnGroups: columnGroups,
+                isLoading: controller.isLoadingMantan.value,
                 onChanged: (PlutoGridOnChangedEvent event) {},
                 onLoaded: (PlutoGridOnLoadedEvent event) {
                   controller.gridMantanStateManager = event.stateManager;

@@ -12,14 +12,19 @@ class StatusPhkControl extends GetxController {
   final StatusPhkRepository _repo = StatusPhkRepository();
 
   RxList<StatusPhk> listStatusPhk = <StatusPhk>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtUrutan;
 
   Future<void> loadStatusPhks() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listStatusPhk.assignAll(hasil.daftar.map<StatusPhk>((data) => StatusPhk.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listStatusPhk.assignAll(hasil.daftar.map<StatusPhk>((data) => StatusPhk.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

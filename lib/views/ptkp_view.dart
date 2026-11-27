@@ -116,6 +116,7 @@ class PtkpView extends StatelessWidget {
                 return AFPlutoGrid(
                   columns: columns,
                   rows: _buildRows(controller.listPtkp),
+                  isLoading: controller.isLoading.value,
                   onChanged: (PlutoGridOnChangedEvent event) {},
                   onLoaded: (PlutoGridOnLoadedEvent event) {
                     event.stateManager.setShowColumnFilter(true);

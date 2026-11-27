@@ -21,6 +21,7 @@ class MedicalControl extends GetxController {
   final DateTime _now = DateTime.now();
 
   RxList<Medical> listMedical = <Medical>[].obs;
+  RxBool isLoading = false.obs;
   List<Opsi> listKaryawan = [];
   List<Opsi> listJenis = [
     Opsi(value: 'R', label: 'Rawat Jalan'),
@@ -45,13 +46,18 @@ class MedicalControl extends GetxController {
   List<Medical> medicalHistory = [];
 
   Future<void> loadMedicals() async {
-    var hasil = await _repo.findAll(
-      tahun: filterTahun.value,
-      bulan: filterBulan.value,
-      jenis: filterJenis.value,
-    );
-    if (hasil.success) {
-      listMedical.assignAll(hasil.daftar.map((data) => Medical.fromMap(data)).toList());
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll(
+        tahun: filterTahun.value,
+        bulan: filterBulan.value,
+        jenis: filterJenis.value,
+      );
+      if (hasil.success) {
+        listMedical.assignAll(hasil.daftar.map((data) => Medical.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

@@ -12,14 +12,19 @@ class AgamaControl extends GetxController {
   final AgamaRepository _repo = AgamaRepository();
 
   RxList<Agama> listAgama = <Agama>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtUrutan;
 
   Future<void> loadAgamas() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listAgama.assignAll(hasil.daftar.map<Agama>((data) => Agama.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listAgama.assignAll(hasil.daftar.map<Agama>((data) => Agama.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

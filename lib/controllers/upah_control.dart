@@ -18,6 +18,7 @@ class UpahControl extends GetxController {
 
   Karyawan current = Karyawan();
   RxList<Karyawan> listKaryawan = <Karyawan>[].obs;
+  RxBool isLoading = false.obs;
   Opsi cariStaf = Opsi(value: 'Y', label: 'Staf');
   Map<String, int> totalKaryawanPerArea = {};
 
@@ -27,25 +28,30 @@ class UpahControl extends GetxController {
   bool? overtime = true;
 
   Future<void> loadKaryawans() async {
-    var hasil = await _repo.findAll(isStaf: cariStaf.value);
-    if (hasil.success) {
-      listKaryawan.clear();
-      totalKaryawanPerArea.clear();
-      for (var data in hasil.daftar) {
-        var k = Karyawan.fromMap(data);
-        listKaryawan.add(k);
-        if (totalKaryawanPerArea.containsKey('TOTAL KARYAWAN')) {
-          totalKaryawanPerArea['TOTAL KARYAWAN'] = totalKaryawanPerArea['TOTAL KARYAWAN']! + 1;
-        } else {
-          totalKaryawanPerArea['TOTAL KARYAWAN'] = 1;
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll(isStaf: cariStaf.value);
+      if (hasil.success) {
+        listKaryawan.clear();
+        totalKaryawanPerArea.clear();
+        for (var data in hasil.daftar) {
+          var k = Karyawan.fromMap(data);
+          listKaryawan.add(k);
+          if (totalKaryawanPerArea.containsKey('TOTAL KARYAWAN')) {
+            totalKaryawanPerArea['TOTAL KARYAWAN'] = totalKaryawanPerArea['TOTAL KARYAWAN']! + 1;
+          } else {
+            totalKaryawanPerArea['TOTAL KARYAWAN'] = 1;
+          }
+          if (totalKaryawanPerArea.containsKey(k.area.nama)) {
+            totalKaryawanPerArea[k.area.nama] = totalKaryawanPerArea[k.area.nama]! + 1;
+          } else {
+            totalKaryawanPerArea[k.area.nama] = 1;
+          }
         }
-        if (totalKaryawanPerArea.containsKey(k.area.nama)) {
-          totalKaryawanPerArea[k.area.nama] = totalKaryawanPerArea[k.area.nama]! + 1;
-        } else {
-          totalKaryawanPerArea[k.area.nama] = 1;
-        }
+        update(['summary_upah']);
       }
-      update(['summary_upah']);
+    } finally {
+      isLoading.value = false;
     }
   }
 

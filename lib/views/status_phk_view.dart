@@ -102,6 +102,7 @@ class StatusPhkView extends StatelessWidget {
                 return AFPlutoGrid(
                   columns: columns,
                   rows: _buildRows(controller.listStatusPhk),
+                  isLoading: controller.isLoading.value,
                   onChanged: (PlutoGridOnChangedEvent event) {},
                   onLoaded: (PlutoGridOnLoadedEvent event) {
                     event.stateManager.setShowColumnFilter(true);

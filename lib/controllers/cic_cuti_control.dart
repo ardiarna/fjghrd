@@ -18,8 +18,10 @@ class CicCutiControl extends GetxController {
   final authControl = Get.find<AuthControl>();
   final CicCutiRepository repo = CicCutiRepository();
   RxList<Cuti> listCuti = <Cuti>[].obs;
+  RxBool isLoading = false.obs;
 
   RxList<JatahCutiTahunan> listJatah = <JatahCutiTahunan>[].obs;
+  RxBool isLoadingJatah = false.obs;
   Opsi? selectedKaryawanJatah;
   Opsi? selectedTahunFormJatah;
 
@@ -231,32 +233,42 @@ class CicCutiControl extends GetxController {
   }
   
   Future<void> loadJatah() async {
-    var hasil = await AFdatabase.send(url: 'cic/jatah-cuti-tahunan?tahun=${filterTahun.value}');
-    if (hasil.success) {
-      listJatah.assignAll(hasil.daftar.map((data) => JatahCutiTahunan.fromMap(data)).toList());
-      if (selectedKaryawan != null) {
-        hasJatah = listJatah.any((e) => e.karyawanId == selectedKaryawan!.id);
-        if (formType == 'IJIN' && hasJatah) {
-          cekTahunan = true;
+    isLoadingJatah.value = true;
+    try {
+      var hasil = await AFdatabase.send(url: 'cic/jatah-cuti-tahunan?tahun=${filterTahun.value}');
+      if (hasil.success) {
+        listJatah.assignAll(hasil.daftar.map((data) => JatahCutiTahunan.fromMap(data)).toList());
+        if (selectedKaryawan != null) {
+          hasJatah = listJatah.any((e) => e.karyawanId == selectedKaryawan!.id);
+          if (formType == 'IJIN' && hasJatah) {
+            cekTahunan = true;
+          }
+          if (!hasJatah) {
+            idDetailTahunan = '';
+            idDetailKhusus = '';
+            idDetailUnpaid = '';
+            idDetailGantiLibur = '';
+            cekTahunan = false;
+          }
+          fetchInfoCuti();
         }
-        if (!hasJatah) {
-          idDetailTahunan = '';
-          idDetailKhusus = '';
-          idDetailUnpaid = '';
-          idDetailGantiLibur = '';
-          cekTahunan = false;
-        }
-        fetchInfoCuti();
+        update(['form_cuti']);
       }
-      update(['form_cuti']);
+    } finally {
+      isLoadingJatah.value = false;
     }
   }
 
   Future<void> loadCutis() async {
-    var hasil = await repo.findAll(tahun: filterTahun.value);
-    if(hasil.success) {
-      listCuti.assignAll(hasil.daftar.map((data) => Cuti.fromMap(data)).toList());
-      update();
+    isLoading.value = true;
+    try {
+      var hasil = await repo.findAll(tahun: filterTahun.value);
+      if(hasil.success) {
+        listCuti.assignAll(hasil.daftar.map((data) => Cuti.fromMap(data)).toList());
+        update();
+      }
+    } finally {
+      isLoading.value = false;
     }
     loadJatah();
   }

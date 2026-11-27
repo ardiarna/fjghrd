@@ -278,6 +278,7 @@ class UpahView extends StatelessWidget {
                 columns: columns,
                 rows: _buildRows(controller.listKaryawan),
                 columnGroups: columnGroups,
+                isLoading: controller.isLoading.value,
                 onChanged: (PlutoGridOnChangedEvent event) {},
                 onLoaded: (PlutoGridOnLoadedEvent event) {
                   event.stateManager.setShowColumnFilter(true);

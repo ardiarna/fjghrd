@@ -12,14 +12,19 @@ class DivisiControl extends GetxController {
   final DivisiRepository _repo = DivisiRepository();
 
   RxList<Divisi> listDivisi = <Divisi>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtKode, txtNama, txtUrutan;
 
   Future<void> loadDivisis() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listDivisi.assignAll(hasil.daftar.map<Divisi>((data) => Divisi.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listDivisi.assignAll(hasil.daftar.map<Divisi>((data) => Divisi.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

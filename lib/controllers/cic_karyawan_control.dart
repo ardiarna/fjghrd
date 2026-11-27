@@ -18,6 +18,7 @@ import 'package:fjghrd/utils/validation_exception.dart';
 class CicKaryawanControl extends GetxController {
   final AuthControl authControl = Get.find<AuthControl>();
   List<Karyawan> listData = [];
+  bool isLoading = false;
   String filterNama = '';
   final DateTime _now = DateTime.now();
 
@@ -41,12 +42,18 @@ class CicKaryawanControl extends GetxController {
   bool manajemen = false;
 
   Future<void> loadData() async {
-    var hasil = await AFdatabase.send(url: 'cic/karyawan', methodeRequest: MethodeRequest.get);
-    if(hasil.success) {
-      listData = hasil.daftar.map((e) => Karyawan.fromMap(e)).toList();
+    isLoading = true;
+    update(['list_karyawan']);
+    try {
+      var hasil = await AFdatabase.send(url: 'cic/karyawan', methodeRequest: MethodeRequest.get);
+      if(hasil.success) {
+        listData = hasil.daftar.map((e) => Karyawan.fromMap(e)).toList();
+      } else {
+        AFwidget.formWarning(label: hasil.message);
+      }
+    } finally {
+      isLoading = false;
       update(['list_karyawan']);
-    } else {
-      AFwidget.formWarning(label: hasil.message);
     }
   }
 

@@ -11,13 +11,19 @@ class NoteControl extends GetxController {
   final NoteRepository _repo = NoteRepository();
 
   RxList<Note> listNote = <Note>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtTeks;
 
   Future<void> loadNotes() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listNote.assignAll(hasil.daftar.map<Note>((data) => Note.fromMap(data)).toList());
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listNote.assignAll(hasil.daftar.map<Note>((data) => Note.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

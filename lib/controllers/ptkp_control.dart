@@ -12,15 +12,20 @@ class PtkpControl extends GetxController {
   final PtkpRepository _repo = PtkpRepository();
 
   RxList<Ptkp> listPtkp = <Ptkp>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtKode, txtJumlah;
   RxString kategoriTER = ''.obs;
 
   Future<void> loadPtkps() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listPtkp.assignAll(hasil.daftar.map<Ptkp>((data) => Ptkp.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listPtkp.assignAll(hasil.daftar.map<Ptkp>((data) => Ptkp.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

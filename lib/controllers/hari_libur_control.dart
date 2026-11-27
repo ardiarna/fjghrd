@@ -14,16 +14,21 @@ class HariLiburControl extends GetxController {
   final HariLiburRepository _repo = HariLiburRepository();
 
   RxList<HariLibur> listHariLibur = <HariLibur>[].obs;
+  RxBool isLoading = false.obs;
   Rx<Opsi> filterTahun = Opsi(value: '${DateTime.now().year}', label: '${DateTime.now().year}').obs;
 
   late TextEditingController txtId, txtNama, txtTanggal;
   RxBool isCutber = false.obs;
 
   Future<void> loadHariLiburs() async {
-    var hasil = await _repo.findAll(tahun: filterTahun.value.value);
-    if (hasil.success) {
-      listHariLibur.assignAll(hasil.daftar.map<HariLibur>((data) => HariLibur.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll(tahun: filterTahun.value.value);
+      if (hasil.success) {
+        listHariLibur.assignAll(hasil.daftar.map<HariLibur>((data) => HariLibur.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

@@ -12,14 +12,19 @@ class StatusKerjaControl extends GetxController {
   final StatusKerjaRepository _repo = StatusKerjaRepository();
 
   RxList<StatusKerja> listStatusKerja = <StatusKerja>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtUrutan;
 
   Future<void> loadStatusKerjas() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listStatusKerja.assignAll(hasil.daftar.map<StatusKerja>((data) => StatusKerja.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listStatusKerja.assignAll(hasil.daftar.map<StatusKerja>((data) => StatusKerja.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

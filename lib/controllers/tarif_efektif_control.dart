@@ -12,15 +12,20 @@ class TarifEfektifControl extends GetxController {
   final TarifEfektifRepository _repo = TarifEfektifRepository();
 
   RxList<TarifEfektif> listTarifEfektif = <TarifEfektif>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtPersen, txtPenghasilan;
   RxString kategoriTER = ''.obs;
 
   Future<void> loadTarifEfektifs() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listTarifEfektif.assignAll(hasil.daftar.map<TarifEfektif>((data) => TarifEfektif.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listTarifEfektif.assignAll(hasil.daftar.map<TarifEfektif>((data) => TarifEfektif.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

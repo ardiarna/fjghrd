@@ -55,7 +55,9 @@ class KaryawanControl extends GetxController {
   RxList<Karyawan> listCalonKaryawan = <Karyawan>[].obs;
   RxList<Karyawan> listMantanKaryawan = <Karyawan>[].obs;
   List<Karyawan> listUlangTahun = [];
-  bool isLoadingKaryawan = true;
+  RxBool isLoadingKaryawan = true.obs;
+  RxBool isLoadingCalon = false.obs;
+  RxBool isLoadingMantan = false.obs;
   bool isLoadingBeranda = true;
   bool isLoadingDemografi = false;
   bool isDemografiLoaded = false;
@@ -474,7 +476,7 @@ class KaryawanControl extends GetxController {
 
   Future<void> loadKaryawans() async {
     gridStateManager?.setShowLoading(true);
-    isLoadingKaryawan = true;
+    isLoadingKaryawan.value = true;
     update(['summary_karyawan']);
     try {
       var hasil = await _repo.findAll(
@@ -528,13 +530,14 @@ class KaryawanControl extends GetxController {
         listKaryawan.assignAll(tempKaryawans);
       }
     } finally {
-      isLoadingKaryawan = false;
+      isLoadingKaryawan.value = false;
       gridStateManager?.setShowLoading(false);
       update(['summary_karyawan']);
     }
   }
 
   Future<void> loadCalonKaryawans() async {
+    isLoadingCalon.value = true;
     gridCalonStateManager?.setShowLoading(true);
     try {
       var hasil = await _repo.calonFindAll(isStaf: filterStaf.value, area: filterArea.value);
@@ -562,11 +565,13 @@ class KaryawanControl extends GetxController {
         update(['summary_calon']);
       }
     } finally {
+      isLoadingCalon.value = false;
       gridCalonStateManager?.setShowLoading(false);
     }
   }
 
   Future<void> loadMantanKaryawans() async {
+    isLoadingMantan.value = true;
     gridMantanStateManager?.setShowLoading(true);
     try {
       var hasil = await _repo.mantanFindAll(isStaf: filterStaf.value);
@@ -575,6 +580,7 @@ class KaryawanControl extends GetxController {
         isMantanLoaded = true;
       }
     } finally {
+      isLoadingMantan.value = false;
       gridMantanStateManager?.setShowLoading(false);
     }
   }

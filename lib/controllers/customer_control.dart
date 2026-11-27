@@ -11,14 +11,19 @@ class CustomerControl extends GetxController {
   final CustomerRepository _repo = CustomerRepository();
 
   RxList<Customer> listCustomer = <Customer>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtAlamat;
 
   Future<void> loadCustomers() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listCustomer.assignAll(hasil.daftar.map<Customer>((data) => Customer.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listCustomer.assignAll(hasil.daftar.map<Customer>((data) => Customer.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

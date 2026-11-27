@@ -22,6 +22,7 @@ class PenghasilanControl extends GetxController {
   final DateTime _now = DateTime.now();
 
   RxList<Penghasilan> listPenghasilan = <Penghasilan>[].obs;
+  RxBool isLoading = false.obs;
   List<Opsi> listKaryawan = [];
   List<Opsi> listJenis = [
     Opsi(value: 'GP', label: 'Gaji Pokok'),
@@ -55,13 +56,18 @@ class PenghasilanControl extends GetxController {
   }
 
   Future<void> loadPenghasilans() async {
-    var hasil = await _repo.findAll(
-      tahun: filterTahun.value,
-      bulan: filterBulan.value,
-      jenis: filterJenis.value,
-    );
-    if (hasil.success) {
-      listPenghasilan.assignAll(hasil.daftar.map((data) => Penghasilan.fromMap(data)).toList());
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll(
+        tahun: filterTahun.value,
+        bulan: filterBulan.value,
+        jenis: filterJenis.value,
+      );
+      if (hasil.success) {
+        listPenghasilan.assignAll(hasil.daftar.map((data) => Penghasilan.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

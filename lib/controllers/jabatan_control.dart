@@ -12,14 +12,19 @@ class JabatanControl extends GetxController {
   final JabatanRepository _repo = JabatanRepository();
 
   RxList<Jabatan> listJabatan = <Jabatan>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtUrutan;
 
   Future<void> loadJabatans() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listJabatan.assignAll(hasil.daftar.map<Jabatan>((data) => Jabatan.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listJabatan.assignAll(hasil.daftar.map<Jabatan>((data) => Jabatan.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

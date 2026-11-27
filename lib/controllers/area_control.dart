@@ -12,14 +12,19 @@ class AreaControl extends GetxController {
   final AreaRepository _repo = AreaRepository();
 
   RxList<Area> listArea = <Area>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtKode, txtNama, txtUrutan;
 
   Future<void> loadAreas() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listArea.assignAll(hasil.daftar.map<Area>((data) => Area.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listArea.assignAll(hasil.daftar.map<Area>((data) => Area.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

@@ -381,13 +381,14 @@ class CicKaryawanView extends StatelessWidget {
                 });
               },
               builder: (ctrl) {
-                if (ctrl.listData.isEmpty) {
+                if (!ctrl.isLoading && ctrl.listData.isEmpty) {
                   return const Center(child: Text('Belum ada data'));
                 }
                 return AFPlutoGrid(
                   columns: columns,
                   rows: _buildRows(ctrl.listData),
                   columnGroups: columnGroups,
+                  isLoading: ctrl.isLoading,
                   onChanged: (PlutoGridOnChangedEvent event) {},
                   onLoaded: (PlutoGridOnLoadedEvent event) {
                     event.stateManager.setShowColumnFilter(true);

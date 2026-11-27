@@ -22,6 +22,7 @@ class PotonganControl extends GetxController {
   final DateTime _now = DateTime.now();
 
   RxList<Potongan> listPotongan = <Potongan>[].obs;
+  RxBool isLoading = false.obs;
   List<Opsi> listKaryawan = [];
   List<Opsi> listJenis = [
     Opsi(value: 'TB', label: 'Keterlambatan Hadir'),
@@ -49,13 +50,18 @@ class PotonganControl extends GetxController {
   Upah upah = Upah();
 
   Future<void> loadPotongans() async {
-    var hasil = await _repo.findAll(
-      tahun: filterTahun.value,
-      bulan: filterBulan.value,
-      jenis: filterJenis.value,
-    );
-    if (hasil.success) {
-      listPotongan.assignAll(hasil.daftar.map((data) => Potongan.fromMap(data)).toList());
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll(
+        tahun: filterTahun.value,
+        bulan: filterBulan.value,
+        jenis: filterJenis.value,
+      );
+      if (hasil.success) {
+        listPotongan.assignAll(hasil.daftar.map((data) => Potongan.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

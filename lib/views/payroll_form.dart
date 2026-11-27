@@ -1258,6 +1258,7 @@ class PayrollForm extends StatelessWidget {
                 columns: columns,
                 rows: _buildRows(controller.listDetilPayroll),
                 columnGroups: columnGroups,
+                isLoading: controller.isLoadingDetil.value,
                 onLoaded: (PlutoGridOnLoadedEvent ev) {
                   ev.stateManager.setShowColumnFilter(true);
                 },

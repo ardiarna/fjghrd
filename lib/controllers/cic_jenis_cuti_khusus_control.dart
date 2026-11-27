@@ -13,15 +13,21 @@ class CicJenisCutiKhususControl extends GetxController {
   final CicJenisCutiKhususRepository _repo = CicJenisCutiKhususRepository();
 
   RxList<JenisCutiKhusus> listJenisCuti = <JenisCutiKhusus>[].obs;
+  RxBool isLoading = false.obs;
 
   Opsi satuan = Opsi(value: 'hari', label: 'Hari');
 
   late TextEditingController txtId, txtNama, txtLamaHari, txtUrutan;
 
   Future<void> loadJenisCuti() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listJenisCuti.assignAll(hasil.daftar.map((data) => JenisCutiKhusus.fromMap(data)).toList());
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listJenisCuti.assignAll(hasil.daftar.map((data) => JenisCutiKhusus.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

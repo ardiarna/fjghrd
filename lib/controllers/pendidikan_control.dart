@@ -12,14 +12,19 @@ class PendidikanControl extends GetxController {
   final PendidikanRepository _repo = PendidikanRepository();
 
   RxList<Pendidikan> listPendidikan = <Pendidikan>[].obs;
+  RxBool isLoading = false.obs;
 
   late TextEditingController txtId, txtNama, txtUrutan;
 
   Future<void> loadPendidikans() async {
-    var hasil = await _repo.findAll();
-    if (hasil.success) {
-      listPendidikan.assignAll(hasil.daftar.map<Pendidikan>((data) => Pendidikan.fromMap(data)).toList());
-      
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll();
+      if (hasil.success) {
+        listPendidikan.assignAll(hasil.daftar.map<Pendidikan>((data) => Pendidikan.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 

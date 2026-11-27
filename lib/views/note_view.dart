@@ -130,6 +130,7 @@ class NoteView extends StatelessWidget {
                   return AFPlutoGrid(
                     columns: columns,
                     rows: _buildRows(controller.listNote),
+                    isLoading: controller.isLoading.value,
                     onChanged: (PlutoGridOnChangedEvent event) {},
                     onLoaded: (PlutoGridOnLoadedEvent event) {
                       event.stateManager.setShowColumnFilter(true);

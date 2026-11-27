@@ -34,6 +34,7 @@ class PayrollControl extends GetxController {
 
   RxList<Payroll> listPayroll = <Payroll>[].obs;
   RxList<Payroll> listDetilPayroll = <Payroll>[].obs;
+  RxBool isLoadingDetil = false.obs;
   List<Karyawan> listKaryawan = [];
   Map<String, int> totalKaryawanPerArea = {};
   Map<String, List<Karyawan>> karyawanPerArea = {};
@@ -99,9 +100,14 @@ class PayrollControl extends GetxController {
   }
 
   Future<void> loadDetilPayrolls() async {
-    var hasil = await _payrollRepo.findDetail(currentPayroll.id);
-    if (hasil.success) {
-      listDetilPayroll.assignAll(hasil.daftar.map((data) => Payroll.fromMap(data)).toList());
+    isLoadingDetil.value = true;
+    try {
+      var hasil = await _payrollRepo.findDetail(currentPayroll.id);
+      if (hasil.success) {
+        listDetilPayroll.assignAll(hasil.daftar.map((data) => Payroll.fromMap(data)).toList());
+      }
+    } finally {
+      isLoadingDetil.value = false;
     }
   }
 

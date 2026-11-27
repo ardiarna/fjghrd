@@ -406,6 +406,7 @@ class CalonKaryawanView extends StatelessWidget {
                 columns: columns,
                 rows: _buildRows(controller.listCalonKaryawan),
                 columnGroups: columnGroups,
+                isLoading: controller.isLoadingCalon.value,
                 onChanged: (PlutoGridOnChangedEvent event) {},
                 onLoaded: (PlutoGridOnLoadedEvent event) {
                   controller.gridCalonStateManager = event.stateManager;

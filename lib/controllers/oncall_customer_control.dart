@@ -20,6 +20,7 @@ class OncallCustomerControl extends GetxController {
   final DateTime _now = DateTime.now();
 
   RxList<OncallCustomer> listOncallCustomer = <OncallCustomer>[].obs;
+  RxBool isLoading = false.obs;
   List<Opsi> listCustomer = [];
   List<Opsi> listBulan = mapBulan.entries.map((e) => Opsi(value: e.key.toString(), label: e.value)).toList();
   late List<Opsi> listTahun;
@@ -33,12 +34,17 @@ class OncallCustomerControl extends GetxController {
   late Opsi bulan;
 
   Future<void> loadOncallCustomers() async {
-    var hasil = await _repo.findAll(
-      tahun: filterTahun.value,
-      bulan: filterBulan.value,
-    );
-    if (hasil.success) {
-      listOncallCustomer.assignAll(hasil.daftar.map((data) => OncallCustomer.fromMap(data)).toList());
+    isLoading.value = true;
+    try {
+      var hasil = await _repo.findAll(
+        tahun: filterTahun.value,
+        bulan: filterBulan.value,
+      );
+      if (hasil.success) {
+        listOncallCustomer.assignAll(hasil.daftar.map((data) => OncallCustomer.fromMap(data)).toList());
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
 
