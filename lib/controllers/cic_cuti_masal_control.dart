@@ -35,6 +35,7 @@ class CicCutiMasalControl extends GetxController {
   List<CicKaryawanCutiMasal> listKaryawan = [];
   bool checkSemua = true;
   bool isGenerated = false;
+  bool cutiMasalPotongJatah = true;
 
   @override
   void onInit() {
@@ -58,6 +59,7 @@ class CicCutiMasalControl extends GetxController {
     }
     
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      loadPengaturanCutiMasal();
       if (editId != null) {
         loadDataEdit();
       } else {
@@ -84,6 +86,52 @@ class CicCutiMasalControl extends GetxController {
     super.onClose();
   }
 
+  Future<void> loadPengaturanCutiMasal() async {
+    try {
+      var hasil = await AFdatabase.send(url: 'pengaturan/CUTI_MASAL_POTONG_JATAH');
+      if (hasil.success) {
+        final val = (hasil.data['nilai']?.toString() ?? 'Y').toUpperCase();
+        cutiMasalPotongJatah = val == 'Y' || val == 'TRUE' || val == '1';
+        for (var k in listKaryawan) {
+          k.potongJatah = cutiMasalPotongJatah;
+        }
+        update();
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+  Future<void> simpanPengaturanCutiMasal(bool potongJatah) async {
+    AFwidget.loading();
+    try {
+      var hasil = await AFdatabase.send(
+        url: 'pengaturan',
+        methodeRequest: MethodeRequest.post,
+        body: {
+          'kode': 'CUTI_MASAL_POTONG_JATAH',
+          'nilai': potongJatah ? 'Y' : 'N',
+        },
+        contentIsJson: true,
+      );
+      Get.back();
+      if (hasil.success) {
+        cutiMasalPotongJatah = potongJatah;
+        for (var k in listKaryawan) {
+          k.potongJatah = cutiMasalPotongJatah;
+        }
+        Get.back();
+        await loadInfoMasal();
+        AFwidget.snackbar(hasil.message);
+      } else {
+        AFwidget.formWarning(label: hasil.message);
+      }
+    } catch (e) {
+      Get.back();
+      AFwidget.formWarning(label: '$e');
+    }
+  }
+
   Future<void> loadInfoMasal() async {
     AFwidget.loading();
     try {
@@ -97,7 +145,7 @@ class CicCutiMasalControl extends GetxController {
         }
         listKaryawan.clear();
         for(var a in hasil.daftar) {
-          listKaryawan.add(CicKaryawanCutiMasal.fromMap(a));
+          listKaryawan.add(CicKaryawanCutiMasal.fromMap(a, potongJatah: cutiMasalPotongJatah));
         }
         update();
       } else {
@@ -115,7 +163,7 @@ class CicCutiMasalControl extends GetxController {
         url: 'cic/cuti/info-masal?tahun=${filterTahun.value}&cic_karyawan_id=$karyawanId',
       );
       if(hasil.success && hasil.daftar.isNotEmpty) {
-        var updatedKaryawan = CicKaryawanCutiMasal.fromMap(hasil.daftar.first);
+        var updatedKaryawan = CicKaryawanCutiMasal.fromMap(hasil.daftar.first, potongJatah: cutiMasalPotongJatah);
         int index = listKaryawan.indexWhere((k) => k.karyawanId == karyawanId);
         if (index != -1) {
           // preserve existing user inputs
@@ -169,6 +217,7 @@ class CicCutiMasalControl extends GetxController {
     filterTahun = opt;
     update();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      loadPengaturanCutiMasal();
       if (editId != null) {
         loadDataEdit();
       } else {

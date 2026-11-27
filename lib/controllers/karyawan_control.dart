@@ -59,6 +59,7 @@ class KaryawanControl extends GetxController {
   RxBool isLoadingCalon = false.obs;
   RxBool isLoadingMantan = false.obs;
   RxBool isLoadingPayroll = false.obs;
+  bool cutiMasalPotongJatah = true;
   bool isLoadingBeranda = true;
   bool isLoadingDemografi = false;
   bool isDemografiLoaded = false;
@@ -688,6 +689,7 @@ class KaryawanControl extends GetxController {
       var hasilInfo = await cutiRepo.fetchInfo(karyawanId: current.id, tahun: filterTahun.value);
       if(hasilInfo.success && hasilInfo.data['kuota'] != null) {
         totalHakCuti = hasilInfo.data['kuota']['total_hak_cuti'] ?? 0;
+        cutiMasalPotongJatah = hasilInfo.data['kuota']['cuti_masal_potong_jatah'] ?? true;
       }
 
       var hasilCuti = await cutiRepo.findAll(tahun: filterTahun.value, karyawanId: current.id);

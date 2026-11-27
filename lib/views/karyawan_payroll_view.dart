@@ -193,7 +193,7 @@ class KaryawanPayrollView extends StatelessWidget {
       String keterangan = item['keterangan'];
 
       String? sisaStr;
-      if (kategori == 'TAHUNAN' || kategori == 'CUTI_MASAL' || kategori == 'IJIN') {
+      if (kategori == 'TAHUNAN' || kategori == 'IJIN' || (kategori == 'CUTI_MASAL' && controller.cutiMasalPotongJatah)) {
         currentSisa -= 1;
         sisaStr = currentSisa.toString();
       }

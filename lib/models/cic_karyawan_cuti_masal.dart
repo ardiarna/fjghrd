@@ -12,6 +12,7 @@ class CicKaryawanCutiMasal {
   int belumDiambil;
   bool bolehMinus;
   bool pindahKeMinus;
+  bool potongJatah;
   
   bool isChecked;
   TextEditingController txtLamaHari;
@@ -28,10 +29,11 @@ class CicKaryawanCutiMasal {
     required this.belumDiambil,
     this.bolehMinus = false,
     this.pindahKeMinus = false,
+    this.potongJatah = true,
     this.isChecked = true,
   }) : txtLamaHari = TextEditingController(), inputDates = [];
 
-  factory CicKaryawanCutiMasal.fromMap(Map<String, dynamic> map) {
+  factory CicKaryawanCutiMasal.fromMap(Map<String, dynamic> map, {bool potongJatah = true}) {
     return CicKaryawanCutiMasal(
       karyawanId: map['cic_karyawan_id'].toString(),
       nama: AFconvert.keString(map['nama']),
@@ -42,6 +44,7 @@ class CicKaryawanCutiMasal {
       cutiMasalLama: AFconvert.keInt(map['cuti_masal']),
       belumDiambil: AFconvert.keInt(map['belum_diambil']),
       bolehMinus: map['boleh_minus'] == 'Y',
+      potongJatah: potongJatah,
     );
   }
 
@@ -50,18 +53,21 @@ class CicKaryawanCutiMasal {
   int get safeBelumDiambil => belumDiambil < 0 ? 0 : belumDiambil;
 
   int get splitCutiMasal {
+    if (!potongJatah) return inputLamaHari;
     if (!hasJatah) return 0;
     if (pindahKeMinus) return inputLamaHari;
     return inputLamaHari <= safeBelumDiambil ? inputLamaHari : safeBelumDiambil;
   }
 
   int get splitUnpaid {
+    if (!potongJatah) return 0;
     if (!hasJatah) return inputLamaHari;
     if (pindahKeMinus) return 0;
     return inputLamaHari > safeBelumDiambil ? inputLamaHari - safeBelumDiambil : 0;
   }
 
   int get sisaAkhir {
+    if (!potongJatah) return belumDiambil;
     return belumDiambil - splitCutiMasal;
   }
 
