@@ -8,9 +8,10 @@ class JatahCutiTahunan {
   int jumlahCuti;
   int plusTahunLalu;
   int minTahunLalu;
-  int totalCuti;
   String bolehMinus;
   Karyawan? karyawan;
+
+  int get totalCuti => jumlahCuti + plusTahunLalu - minTahunLalu;
 
   JatahCutiTahunan({
     this.id = '',
@@ -19,7 +20,6 @@ class JatahCutiTahunan {
     this.jumlahCuti = 0,
     this.plusTahunLalu = 0,
     this.minTahunLalu = 0,
-    this.totalCuti = 0,
     this.bolehMinus = 'N',
     this.karyawan,
   });
@@ -32,7 +32,6 @@ class JatahCutiTahunan {
       jumlahCuti: AFconvert.keInt(data['jumlah_cuti']),
       plusTahunLalu: AFconvert.keInt(data['plus_tahun_lalu']),
       minTahunLalu: AFconvert.keInt(data['min_tahun_lalu']),
-      totalCuti: AFconvert.keInt(data['total_cuti']),
       bolehMinus: data['boleh_minus']?.toString() ?? 'N',
     );
 if (data['karyawan'] != null) {
@@ -51,7 +50,6 @@ if (data['karyawan'] != null) {
       'jumlah_cuti': jumlahCuti,
       'plus_tahun_lalu': plusTahunLalu,
       'min_tahun_lalu': minTahunLalu,
-      'total_cuti': totalCuti,
       'boleh_minus': bolehMinus,
     };
   }

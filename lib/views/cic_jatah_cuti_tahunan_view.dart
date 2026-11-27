@@ -147,6 +147,7 @@ class CicJatahCutiTahunanView extends StatelessWidget {
                         if (a != null &&
                             a.value != controller.filterTahun.value) {
                           controller.filterTahun = a;
+                          controller.update();
                           controller.loadCutis();
                         }
                       },
