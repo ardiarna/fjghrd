@@ -619,7 +619,7 @@ class DemografiView extends StatelessWidget {
         ),
         child: Column(
           children: [
-            AFwidget.formHeader(title),
+            AFwidget.formHeader(title, showClose: false),
             Padding(
               padding: const EdgeInsets.fromLTRB(40, 20, 0, 20),
               child: Row(

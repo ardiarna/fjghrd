@@ -643,11 +643,13 @@ abstract class AFwidget {
     bool radiusRight = true,
     List<Widget>? actions,
     MainAxisAlignment mainAxisAlignment = MainAxisAlignment.spaceBetween,
+    bool showClose = true,
+    VoidCallback? onClose,
   }) {
     return Container(
       height: 55,
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+      padding: EdgeInsets.fromLTRB(20, 0, showClose ? 10 : 20, 0),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -663,23 +665,40 @@ abstract class AFwidget {
       child: Row(
         mainAxisAlignment: mainAxisAlignment,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, color: Colors.white, size: 21),
-                const SizedBox(width: 8),
-              ],
-              Text(label,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: Colors.white, size: 21),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(
+                  child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          if (actions != null && actions.isNotEmpty) Row(children: actions),
+          if ((actions != null && actions.isNotEmpty) || showClose)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (actions != null) ...actions,
+                if (showClose)
+                  IconButton(
+                    onPressed: onClose ?? () => Get.back(),
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    tooltip: 'Tutup',
+                  ),
+              ],
+            ),
         ],
       ),
     );
