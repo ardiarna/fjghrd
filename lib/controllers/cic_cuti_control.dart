@@ -441,7 +441,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
 
   Future<void> hitungSisaJatah() async {
     if (selectedKaryawanJatah != null && selectedTahunFormJatah != null && txtJatahId.text == '') {
-        var hasil = await AFdatabase.send(url: 'cic/jatah-cuti-tahunan/hitung-sisa?karyawan_id=${selectedKaryawanJatah!.value}&tahun=${selectedTahunFormJatah!.value}');
+        var hasil = await AFdatabase.send(url: 'cic/jatah-cuti-tahunan/hitung-sisa?cic_karyawan_id=${selectedKaryawanJatah!.value}&tahun=${selectedTahunFormJatah!.value}');
         if(hasil.success) {
             if (hasil.data['exists'] == true) {
                 AFwidget.formWarning(label: 'Jatah cuti untuk karyawan dan tahun tersebut sudah diinput sebelumnya.');
