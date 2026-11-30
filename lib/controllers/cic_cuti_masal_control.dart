@@ -633,7 +633,7 @@ class CicCutiMasalControl extends GetxController {
         if (hasil.daftar.isNotEmpty) {
           var dt = hasil.daftar.first as Map<String, dynamic>;
           var oldKcm = kcmTambah;
-          kcmTambah = CicKaryawanCutiMasal.fromMap(dt);
+          kcmTambah = CicKaryawanCutiMasal.fromMap(dt, potongJatah: cutiMasalPotongJatah);
           kcmTambah!.nama = nama;
           oldKcm?.dispose();
         } else {
@@ -648,6 +648,7 @@ class CicCutiMasalControl extends GetxController {
             cutiMasalLama: 0,
             belumDiambil: 0,
             bolehMinus: false,
+            potongJatah: cutiMasalPotongJatah,
           );
           oldKcm?.dispose();
         }

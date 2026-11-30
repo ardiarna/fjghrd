@@ -174,7 +174,7 @@ class CutiMasalView extends StatelessWidget {
     // Custom Table to support sticky header and auto-expanding rows
     return LayoutBuilder(
       builder: (context, constraints) {
-        double minTblWidth = 1000;
+        double minTblWidth = controller.cutiMasalPotongJatah ? 1000 : 690;
         double extraWidth = constraints.maxWidth > minTblWidth ? constraints.maxWidth - minTblWidth : 0;
         double namaWidth = 150 + extraWidth;
 
@@ -234,10 +234,12 @@ class CutiMasalView extends StatelessWidget {
                         )
                       ),
                       const SizedBox(width: 130, child: Text('Jabatan', style: TextStyle(fontWeight: FontWeight.bold))),
-                      const SizedBox(width: 150, child: Text('Kuota Info', style: TextStyle(fontWeight: FontWeight.bold))),
+                      if (controller.cutiMasalPotongJatah)
+                        const SizedBox(width: 150, child: Text('Kuota Info', style: TextStyle(fontWeight: FontWeight.bold))),
                       const SizedBox(width: 80, child: Text('Lama Hari', style: TextStyle(fontWeight: FontWeight.bold))),
                       const SizedBox(width: 280, child: Text('Tanggal Cuti', style: TextStyle(fontWeight: FontWeight.bold))),
-                      const SizedBox(width: 160, child: Text('Alokasi & Sisa', style: TextStyle(fontWeight: FontWeight.bold))),
+                      if (controller.cutiMasalPotongJatah)
+                        const SizedBox(width: 160, child: Text('Alokasi & Sisa', style: TextStyle(fontWeight: FontWeight.bold))),
                     ],
                   ),
                 ),
@@ -282,6 +284,7 @@ class CutiMasalView extends StatelessWidget {
                                 ),
                               ),
                               // Kuota Info
+                              if (controller.cutiMasalPotongJatah)
                               SizedBox(
                                 width: 150,
                                 child: Opacity(
@@ -361,6 +364,7 @@ class CutiMasalView extends StatelessWidget {
                                 ),
                               ),
                               // Alokasi & Sisa
+                              if (controller.cutiMasalPotongJatah)
                               SizedBox(
                                 width: 160,
                                 child: Opacity(

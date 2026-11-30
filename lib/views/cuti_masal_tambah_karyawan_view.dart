@@ -62,6 +62,7 @@ class CutiMasalTambahKaryawanView extends StatelessWidget {
                     ),
                     
                     // 2. Input Jatah / Keterangan Hak
+                    if (controller.cutiMasalPotongJatah) ...[
                     if (controller.loadingJatah)
                       const Padding(padding: EdgeInsets.only(left: 170, top: 5, bottom: 5), child: Text('Loading kuota...', style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic))),
                     
@@ -98,6 +99,7 @@ class CutiMasalTambahKaryawanView extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ],
                       
                     // 3. Keterangan
                     AFwidget.barisText(
@@ -161,7 +163,7 @@ class CutiMasalTambahKaryawanView extends StatelessWidget {
                       ),
                       
                     // 7. Alokasi
-                    if (controller.kcmTambah != null)
+                    if (controller.cutiMasalPotongJatah && controller.kcmTambah != null)
                       Padding(
                         padding: const EdgeInsets.only(left: 170, top: 5, bottom: 5),
                         child: Row(
