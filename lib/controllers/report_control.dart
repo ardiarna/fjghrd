@@ -626,6 +626,36 @@ class ReportControl extends GetxController {
     }
   }
 
+  Future<void> dowloadDataKontakKeluarga() async {
+    AFwidget.loading();
+    var hasil = await AFdatabase.download(url: 'excel/data-kontak-keluarga');
+    Get.back();
+    if(hasil.success) {
+      AFwidget.formWarning(
+        label: 'Laporan excel Data Kontak Keluarga telah berhasil dibuat. Silakan periksa directory Download anda (${hasil.message})',
+        warna: Colors.green,
+        ikon: Icons.info,
+      );
+    } else {
+      AFwidget.formWarning(label: 'Gagal membuat excel. [${hasil.message}]');
+    }
+  }
+
+  Future<void> dowloadDataKontakKeluargaPdf() async {
+    AFwidget.loading();
+    var hasil = await AFdatabase.download(url: 'excel/pdf-data-kontak-keluarga');
+    Get.back();
+    if(hasil.success) {
+      AFwidget.formWarning(
+        label: 'Laporan PDF Data Kontak Keluarga telah berhasil dibuat. Silakan periksa directory Download anda (${hasil.message})',
+        warna: Colors.green,
+        ikon: Icons.info,
+      );
+    } else {
+      AFwidget.formWarning(label: 'Gagal membuat pdf. [${hasil.message}]');
+    }
+  }
+
   Future<void> dowloadListExKaryawan() async {
     Get.back();
     AFwidget.loading();

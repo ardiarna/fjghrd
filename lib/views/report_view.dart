@@ -810,6 +810,7 @@ class ReportView extends StatelessWidget {
       {'label': 'Data General Karyawan', 'onDownloadExcel': () { Get.back(); controller.dowloadListDataKaryawan(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadListDataKaryawanPdf(); }},
       {'label': 'Data Ex Karyawan', 'onModalTap': () { Get.back(); dialogListExKaryawan(); }},
       {'label': 'NIK & TLP Karyawan', 'onDownloadExcel': () { Get.back(); controller.dowloadNikTlpKaryawan(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadNikTlpKaryawanPdf(); }},
+      {'label': 'Data Kontak Keluarga', 'onDownloadExcel': () { Get.back(); controller.dowloadDataKontakKeluarga(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadDataKontakKeluargaPdf(); }},
       {'label': 'Data Status Karyawan', 'onDownloadExcel': () { Get.back(); controller.dowloadDataStatusKaryawan(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadDataStatusKaryawanPdf(); }},
       {'label': 'Data Jabatan Karyawan', 'onDownloadExcel': () { Get.back(); controller.dowloadDataJabatanKaryawan(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadDataJabatanKaryawanPdf(); }},
       {'label': 'Data Pendidikan Karyawan', 'onDownloadExcel': () { Get.back(); controller.dowloadDataPendidikanKaryawan(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadDataPendidikanKaryawanPdf(); }},
