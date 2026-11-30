@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 class ChangelogView extends StatefulWidget {
   const ChangelogView({super.key});
 
-  static const String appVersion = 'v2.2.8';
+  static const String appVersion = 'v2.2.9';
 
   @override
   State<ChangelogView> createState() => _ChangelogViewState();
@@ -46,6 +46,19 @@ class _ChangelogViewState extends State<ChangelogView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildVersion(
+                    version: 'v2.2.9',
+                    date: '30 Nov 2026',
+                    emoji: '🚀',
+                    subtitle: 'Pengaturan Dinamis Cuti Masal, Indikator Loading Grid & Payroll, serta Tombol Close Modal',
+                    items: [
+                      'Pengaturan Dinamis Cuti Masal (FJG & CIC Terpisah): Penambahan ikon pengaturan di pojok kanan header halaman Cuti dan CIC Cuti untuk mengatur apakah cuti masal mengurangi jatah cuti tahunan atau tidak (tersimpan di tabel pengaturans secara terpisah untuk Reguler/FJG dan CIC).',
+                      'Penyesuaian Form Cuti Masal & Seluruh Report Cuti: Saat pengaturan tidak memotong jatah aktif, kolom Kuota Info serta Alokasi & Sisa pada Form Cuti Masal dan form Tambah Karyawan disembunyikan, seluruh tanggal cuti masal otomatis masuk ke kategori CUTI_MASAL tanpa masuk ke Unpaid, dan seluruh perhitungan kuota, carry-over, serta report Excel/PDF cuti menyesuaikan secara otomatis.',
+                      'Indikator Loading Grid & Halaman Payroll: Penambahan dukungan isLoading pada AFPlutoGrid (termasuk sinkronisasi di onLoaded agar indikator loading bawaan PlutoGrid langsung tampil saat grid pertama kali dibuka) untuk 30+ tampilan grid, serta indikator loading pada halaman Payroll dan Payroll & Cuti Karyawan.',
+                      'Tombol Close (X) di Header Modal Form: Penambahan tombol X di pojok kanan header modal (AFwidget.formHeader) pada seluruh form modal yang memiliki tombol Batal.',
+                      'Optimasi & Perbaikan Modul Cuti: Penghapusan kolom redundan total_cuti dari tabel jatah_cuti_tahunans & cic_jatah_cuti_tahunans, optimasi query hitung sisa cuti tahun lalu menjadi 1 query join, perbaikan reaktivitas filter tahun pada halaman Jatah Cuti Tahunan, serta perapihan pemanggilan Get.find<> pada modul Cuti.',
+                    ],
+                  ),
                   _buildVersion(
                     version: 'v2.2.8',
                     date: '25 Nov 2026',
