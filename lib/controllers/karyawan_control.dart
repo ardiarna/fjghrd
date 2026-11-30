@@ -674,29 +674,34 @@ class KaryawanControl extends GetxController {
     isLoadingPayroll.value = true;
     try {
       listPayroll.clear();
-      var hasil = await _repo.payrollFindAll(id: current.id, tahun: filterTahun.value);
+      listCutiKaryawan.clear();
+      totalHakCuti = 0;
+      var cutiRepo = CutiRepository();
+
+      final results = await Future.wait([
+        _repo.payrollFindAll(id: current.id, tahun: filterTahun.value),
+        cutiRepo.fetchInfo(karyawanId: current.id, tahun: filterTahun.value),
+        cutiRepo.findAll(tahun: filterTahun.value, karyawanId: current.id),
+      ]);
+
+      final hasil = results[0];
+      final hasilInfo = results[1];
+      final hasilCuti = results[2];
+
       if (hasil.success) {
         for (var data in hasil.daftar) {
           listPayroll.add(Payroll.fromMap(data));
         }
       }
 
-      // Load cuti for this user too
-      listCutiKaryawan.clear();
-      totalHakCuti = 0;
-      var cutiRepo = CutiRepository();
-
-      var hasilInfo = await cutiRepo.fetchInfo(karyawanId: current.id, tahun: filterTahun.value);
-      if(hasilInfo.success && hasilInfo.data['kuota'] != null) {
+      if (hasilInfo.success && hasilInfo.data['kuota'] != null) {
         totalHakCuti = hasilInfo.data['kuota']['total_hak_cuti'] ?? 0;
         cutiMasalPotongJatah = hasilInfo.data['kuota']['cuti_masal_potong_jatah'] ?? true;
       }
 
-      var hasilCuti = await cutiRepo.findAll(tahun: filterTahun.value, karyawanId: current.id);
       if (hasilCuti.success) {
         for (var data in hasilCuti.daftar) {
-          var c = Cuti.fromMap(data);
-          listCutiKaryawan.add(c);
+          listCutiKaryawan.add(Cuti.fromMap(data));
         }
       }
 

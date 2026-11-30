@@ -311,15 +311,16 @@ class CicCutiControl extends GetxController {
   Future<void> loadCutis() async {
     isLoading.value = true;
     try {
-      var hasil = await repo.findAll(tahun: filterTahun.value);
-      if(hasil.success) {
+      final cutiFuture = repo.findAll(tahun: filterTahun.value);
+      await Future.wait([cutiFuture, loadJatah()]);
+      final hasil = await cutiFuture;
+      if (hasil.success) {
         listCuti.assignAll(hasil.daftar.map((data) => Cuti.fromMap(data)).toList());
         update();
       }
     } finally {
       isLoading.value = false;
     }
-    loadJatah();
   }
 
   Future<void> loadKaryawan() async {
