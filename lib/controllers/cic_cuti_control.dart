@@ -242,9 +242,13 @@ class CicCutiControl extends GetxController {
         cutiMasalPotongJatah = potongJatah;
         Get.back();
         if (Get.isRegistered<cuti_masal.CicCutiMasalControl>()) {
-          _cicCutiMasalControl.loadPengaturanCutiMasal();
+          final masalCtrl = _cicCutiMasalControl;
+          masalCtrl.cutiMasalPotongJatah = potongJatah;
+          for (var k in masalCtrl.listKaryawan) {
+            k.potongJatah = potongJatah;
+          }
+          masalCtrl.update();
         }
-        await loadCutis();
         AFwidget.snackbar(hasil.message);
       } else {
         AFwidget.formWarning(label: hasil.message);

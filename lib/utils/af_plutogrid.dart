@@ -72,7 +72,9 @@ class _AFPlutoGridState extends State<AFPlutoGrid> {
     if (widget.isLoading != oldWidget.isLoading && _stateManager != null) {
       _stateManager!.setShowLoading(widget.isLoading);
     }
-    if (!identical(widget.rows, oldWidget.rows)) {
+    final bool isStartingLoadOnly =
+        widget.isLoading && !oldWidget.isLoading && widget.rows.length == oldWidget.rows.length;
+    if (!isStartingLoadOnly && !identical(widget.rows, oldWidget.rows)) {
       if (_stateManager != null) {
         _syncRows(widget.rows);
       } else {

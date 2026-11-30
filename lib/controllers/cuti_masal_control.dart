@@ -54,18 +54,23 @@ class CutiMasalControl extends GetxController {
     if(Get.isRegistered<CutiControl>()) {
       final cutiFilterTahun = _cutiControl.filterTahun;
       filterTahun = Opsi(value: cutiFilterTahun.value, label: cutiFilterTahun.label);
+      cutiMasalPotongJatah = _cutiControl.cutiMasalPotongJatah;
     } else {
       filterTahun = Opsi(value: DateTime.now().year.toString(), label: DateTime.now().year.toString());
     }
     
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      loadPengaturanCutiMasal();
-      if (editId != null) {
-        loadDataEdit();
-      } else {
-        loadInfoMasal();
-      }
+      _initData();
     });
+  }
+
+  Future<void> _initData() async {
+    await loadPengaturanCutiMasal();
+    if (editId != null) {
+      await loadDataEdit();
+    } else {
+      await loadInfoMasal();
+    }
   }
 
   @override
@@ -99,36 +104,6 @@ class CutiMasalControl extends GetxController {
       }
     } catch (e) {
       debugPrint(e.toString());
-    }
-  }
-
-  Future<void> simpanPengaturanCutiMasal(bool potongJatah) async {
-    AFwidget.loading();
-    try {
-      var hasil = await AFdatabase.send(
-        url: 'pengaturan',
-        methodeRequest: MethodeRequest.post,
-        body: {
-          'kode': 'CUTI_MASAL_POTONG_JATAH',
-          'nilai': potongJatah ? 'Y' : 'N',
-        },
-        contentIsJson: true,
-      );
-      Get.back();
-      if (hasil.success) {
-        cutiMasalPotongJatah = potongJatah;
-        for (var k in listKaryawan) {
-          k.potongJatah = cutiMasalPotongJatah;
-        }
-        Get.back();
-        await loadInfoMasal();
-        AFwidget.snackbar(hasil.message);
-      } else {
-        AFwidget.formWarning(label: hasil.message);
-      }
-    } catch (e) {
-      Get.back();
-      AFwidget.formWarning(label: '$e');
     }
   }
 
