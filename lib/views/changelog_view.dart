@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 class ChangelogView extends StatefulWidget {
   const ChangelogView({super.key});
 
-  static const String appVersion = 'v2.2.9';
+  static const String appVersion = 'v2.2.10';
 
   @override
   State<ChangelogView> createState() => _ChangelogViewState();
@@ -47,8 +47,18 @@ class _ChangelogViewState extends State<ChangelogView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildVersion(
-                    version: 'v2.2.9',
+                    version: 'v2.2.10',
                     date: '30 Nov 2026',
+                    emoji: '🚀',
+                    subtitle: 'Report Data Kontak Keluarga & Pembaruan Kolom NO.TLP KELUARGA',
+                    items: [
+                      'Report Baru Data Kontak Keluarga (Excel & PDF): Penambahan menu "Data Kontak Keluarga" setelah "NIK & TLP Karyawan" dengan tampilan 4 kolom (NO, N A M A, NO.TLP KELUARGA, dan KETERANGAN), tanpa baris area dan legend status namun tetap mempertahankan pewarnaan baris sesuai status karyawan serta lebar kolom KETERANGAN yang diperbesar 2x.',
+                      'Pembaruan Kolom NO.TLP KELUARGA pada Report Data General Karyawan (Excel & PDF): Menampilkan nomor telepon dari data keluarga karyawan terlebih dahulu (diikuti kata pertama nama dan label hubungan sesuai aplikasi) sebelum daftar kontak keluarga, serta mencegah duplikasi nomor telepon yang sama dalam satu karyawan.',
+                    ],
+                  ),
+                  _buildVersion(
+                    version: 'v2.2.9',
+                    date: '27 Nov 2026',
                     emoji: '🚀',
                     subtitle: 'Pengaturan Dinamis Cuti Masal, Indikator Loading Grid & Payroll, serta Tombol Close Modal',
                     items: [
