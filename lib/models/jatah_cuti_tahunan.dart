@@ -5,13 +5,13 @@ class JatahCutiTahunan {
   String id;
   String karyawanId;
   String tahun;
-  int jumlahCuti;
-  int plusTahunLalu;
-  int minTahunLalu;
+  double jumlahCuti;
+  double plusTahunLalu;
+  double minTahunLalu;
   String bolehMinus;
   Karyawan? karyawan;
 
-  int get totalCuti => jumlahCuti + plusTahunLalu - minTahunLalu;
+  double get totalCuti => jumlahCuti + plusTahunLalu - minTahunLalu;
 
   JatahCutiTahunan({
     this.id = '',
@@ -29,9 +29,9 @@ class JatahCutiTahunan {
       id: AFconvert.keString(data['id']),
       karyawanId: AFconvert.keString(data['karyawan_id'] ?? data['cic_karyawan_id']),
       tahun: AFconvert.keString(data['tahun']),
-      jumlahCuti: AFconvert.keInt(data['jumlah_cuti']),
-      plusTahunLalu: AFconvert.keInt(data['plus_tahun_lalu']),
-      minTahunLalu: AFconvert.keInt(data['min_tahun_lalu']),
+      jumlahCuti: AFconvert.keDouble(data['jumlah_cuti']),
+      plusTahunLalu: AFconvert.keDouble(data['plus_tahun_lalu']),
+      minTahunLalu: AFconvert.keDouble(data['min_tahun_lalu']),
       bolehMinus: data['boleh_minus']?.toString() ?? 'N',
     );
 if (data['karyawan'] != null) {

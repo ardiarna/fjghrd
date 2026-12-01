@@ -33,9 +33,9 @@ class CutiDetail {
   String id;
   String cutiId;
   String kategori;
-  int? snapTotalHakCuti;
-  int? snapCutiTerambil;
-  int? snapCutiMasal;
+  double? snapTotalHakCuti;
+  double? snapCutiTerambil;
+  double? snapCutiMasal;
   double lamaHari;
   String keterangan;
   String? jenisCutiKhususId;
@@ -63,9 +63,9 @@ class CutiDetail {
       id: map['id']?.toString() ?? '',
       cutiId: map['cuti_id']?.toString() ?? map['cic_cuti_id']?.toString() ?? '',
       kategori: map['kategori'] ?? '',
-      snapTotalHakCuti: AFconvert.keInt(map['snap_total_hak_cuti']),
-      snapCutiTerambil: AFconvert.keInt(map['snap_sudah_diambil'] ?? map['snap_cuti_terambil']),
-      snapCutiMasal: AFconvert.keInt(map['snap_cuti_masal']),
+      snapTotalHakCuti: map['snap_total_hak_cuti'] != null ? AFconvert.keDouble(map['snap_total_hak_cuti']) : null,
+      snapCutiTerambil: (map['snap_sudah_diambil'] ?? map['snap_cuti_terambil']) != null ? AFconvert.keDouble(map['snap_sudah_diambil'] ?? map['snap_cuti_terambil']) : null,
+      snapCutiMasal: map['snap_cuti_masal'] != null ? AFconvert.keDouble(map['snap_cuti_masal']) : null,
       lamaHari: AFconvert.keDouble(map['lama_hari']),
       keterangan: map['keterangan'] ?? '',
       jenisCutiKhususId: map['jenis_cuti_khusus_id']?.toString(),

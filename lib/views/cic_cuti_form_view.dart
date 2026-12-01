@@ -354,19 +354,46 @@ class CicCutiFormView extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 35),
                   child: Column(
                     children: [
-                      _infoRow('Hak cuti tahunan periode ${controller.filterTahun.label}', '${controller.totalHakCuti} Hari'),
-                      _infoRow('Cuti Yang Sudah Diambil', '${controller.sudahDiambil} Hari'),
-                      _infoRow('Cuti Masal; Idul Fitri/Natal/Bersama', '${controller.cutiMasal} Hari'),
-                      _infoRow('Cuti Yang Belum Diambil', '${controller.belumDiambil} Hari'),
+                      _infoRow('Hak cuti tahunan periode ${controller.filterTahun.label}', '${controller.formatHari(controller.totalHakCuti)} Hari'),
+                      _infoRow('Cuti Yang Sudah Diambil', '${controller.formatHari(controller.sudahDiambil)} Hari'),
+                      _infoRow('Cuti Masal; Idul Fitri/Natal/Bersama', '${controller.formatHari(controller.cutiMasal)} Hari'),
+                      _infoRow('Cuti Yang Belum Diambil', '${controller.formatHari(controller.belumDiambil)} Hari'),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Row(
                           children: [
                             Expanded(child: Text(controller.formType == 'IJIN' ? 'Ijin Yang Akan Diambil' : 'Cuti Yang Akan Diambil')),
+                            if (controller.formType == 'IJIN') ...[
+                              Checkbox(
+                                value: controller.cekIjinSetengah,
+                                onChanged: (controller.currentId != '') ? null : (val) {
+                                  controller.cekIjinSetengah = val ?? false;
+                                  controller.syncIjinDatesAndSisa();
+                                },
+                              ),
+                              const Text('Setengah Hari'),
+                              const SizedBox(width: 12),
+                              Checkbox(
+                                value: controller.cekIjinFull,
+                                onChanged: (controller.currentId != '') ? null : (val) {
+                                  controller.cekIjinFull = val ?? false;
+                                  if (!controller.cekIjinFull) {
+                                    controller.txtAkanDiambil.clear();
+                                  } else if (controller.txtAkanDiambil.text.isEmpty) {
+                                    controller.txtAkanDiambil.text = '1';
+                                  }
+                                  controller.syncIjinDatesAndSisa();
+                                },
+                              ),
+                              const Text('Full Hari'),
+                              const SizedBox(width: 8),
+                            ],
                             SizedBox(
                               width: 100,
                               child: AFwidget.textField(
-                                controller: controller.txtAkanDiambil, readOnly: controller.currentId != '',
+                                controller: controller.txtAkanDiambil,
+                                enabled: controller.formType != 'IJIN' ? (controller.currentId == '') : (controller.currentId == '' && controller.cekIjinFull),
+                                readOnly: controller.currentId != '' || (controller.formType == 'IJIN' && !controller.cekIjinFull),
                                 keyboard: const TextInputType.numberWithOptions(decimal: true),
                                 suffix: const Padding(padding: EdgeInsets.only(top: 15), child: Text('Hari')),
                                 inputformatters: [
@@ -376,17 +403,17 @@ class CicCutiFormView extends StatelessWidget {
                                   ),
                                 ],
                                 onchanged: (val) {
-                                  controller.hitungSisa();
+                                  controller.syncIjinDatesAndSisa();
                                 },
                               ),
                             )
                           ],
                         ),
                       ),
-                      _infoRow('Sisa Hak Cuti Tahunan', '${controller.sisaHakCuti} Hari'),
+                      _infoRow('Sisa Hak Cuti Tahunan', '${controller.formatHari(controller.sisaHakCuti)} Hari'),
                       const SizedBox(height: 10),
                       (() {
-                        int mx = AFconvert.keInt(controller.txtAkanDiambil.text);
+                        int mx = controller.expectedTglTahunanCount;
                         return _buildDateSelector(context, (controller.formType == 'IJIN' ? 'Tanggal Ijin' : 'Tanggal Cuti'), controller.tglTahunan, max: mx, readOnly: controller.currentId != '');
                       })(),
                       const SizedBox(height: 10),

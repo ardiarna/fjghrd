@@ -29,7 +29,7 @@ class CutiControl extends GetxController {
 
   late TextEditingController txtJatahId, txtJatahJumlahCuti, txtPlusTahunLalu, txtMinTahunLalu;
   bool cekJatahBolehMinus = false;
-  int get totalCutiJatah => AFconvert.keInt(txtJatahJumlahCuti.text) + AFconvert.keInt(txtPlusTahunLalu.text) - AFconvert.keInt(txtMinTahunLalu.text);
+  double get totalCutiJatah => AFconvert.keDouble(txtJatahJumlahCuti.text) + AFconvert.keDouble(txtPlusTahunLalu.text) - AFconvert.keDouble(txtMinTahunLalu.text);
 
 
   String formType = 'CUTI';
@@ -49,15 +49,36 @@ class CutiControl extends GetxController {
   String idDetailGantiLibur = '';
   
   bool cekTahunan = false;
+  bool cekIjinSetengah = false;
+  bool cekIjinFull = false;
   bool hasJatah = false;
-  int totalHakCuti = 0;
-  int sudahDiambil = 0;
-  int cutiMasal = 0;
-  int belumDiambil = 0;
+  double totalHakCuti = 0;
+  double sudahDiambil = 0;
+  double cutiMasal = 0;
+  double belumDiambil = 0;
   TextEditingController txtAkanDiambil = TextEditingController();
-  int sisaHakCuti = 0;
+  double sisaHakCuti = 0;
   List<DateTime> tglTahunan = [];
   TextEditingController txtKetTahunan = TextEditingController();
+
+  double get akanDiambilTahunan => formType == 'IJIN'
+      ? ((cekIjinSetengah ? 0.5 : 0.0) + (cekIjinFull ? AFconvert.keInt(txtAkanDiambil.text).toDouble() : 0.0))
+      : AFconvert.keDouble(txtAkanDiambil.text);
+
+  int get expectedTglTahunanCount => akanDiambilTahunan.ceil();
+
+  String formatHari(double val) {
+    final rounded = double.parse(val.toStringAsFixed(2));
+    return rounded == rounded.truncateToDouble() ? rounded.toInt().toString() : rounded.toString();
+  }
+
+  void syncIjinDatesAndSisa() {
+    int mx = expectedTglTahunanCount;
+    while (tglTahunan.length > mx) {
+      tglTahunan.removeLast();
+    }
+    hitungSisa();
+  }
 
   // Khusus
   bool cekKhusus = false;
@@ -320,10 +341,10 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
                 cutiMasal      = snapDet.snapCutiMasal ?? 0;
                 belumDiambil   = totalHakCuti - sudahDiambil - cutiMasal;
             } else {
-                totalHakCuti = data['kuota']['total_hak_cuti'] ?? 0;
-                sudahDiambil = data['kuota']['sudah_diambil'] ?? 0;
-                cutiMasal = data['kuota']['cuti_masal'] ?? 0;
-                belumDiambil = data['kuota']['belum_diambil'] ?? 0;
+                totalHakCuti = AFconvert.keDouble(data['kuota']['total_hak_cuti']);
+                sudahDiambil = AFconvert.keDouble(data['kuota']['sudah_diambil']);
+                cutiMasal = AFconvert.keDouble(data['kuota']['cuti_masal']);
+                belumDiambil = AFconvert.keDouble(data['kuota']['belum_diambil']);
             }
             hitungSisa();
         }
@@ -331,9 +352,9 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
   }
 
   void hitungSisa() {
-    int akanDiambil = AFconvert.keInt(txtAkanDiambil.text);
-    int masalAkanDiambil = AFconvert.keInt(txtLamaMasal.text);
-    sisaHakCuti = belumDiambil - (cekTahunan ? akanDiambil : 0) - (cekMasal ? masalAkanDiambil : 0);
+    double akanDiambil = akanDiambilTahunan;
+    double masalAkanDiambil = AFconvert.keDouble(txtLamaMasal.text);
+    sisaHakCuti = double.parse((belumDiambil - (cekTahunan ? akanDiambil : 0) - (cekMasal ? masalAkanDiambil : 0)).toStringAsFixed(2));
     update(['form_cuti']);
   }
 
@@ -527,7 +548,11 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
               // Ijin form uses TAHUNAN variables under the hood in CutiFormView (it checks formType == 'IJIN' and displays Tahunan checklist)
               idDetailTahunan = det.id;
               cekTahunan = true;
-              txtAkanDiambil.text = det.lamaHari > 0 ? (det.lamaHari == det.lamaHari.toInt() ? det.lamaHari.toInt().toString() : det.lamaHari.toString()) : '';
+              double totalLama = det.lamaHari;
+              int fullDays = totalLama.floor();
+              cekIjinSetengah = (totalLama - fullDays) >= 0.49;
+              cekIjinFull = fullDays > 0;
+              txtAkanDiambil.text = fullDays > 0 ? fullDays.toString() : '';
               txtKetTahunan.text = det.keterangan;
               if(det.dates.isNotEmpty) {
                   for(var dt in det.dates) {
@@ -598,7 +623,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
     idDetailKhusus = '';
     idDetailUnpaid = '';
     idDetailGantiLibur = '';
-    cekTahunan = false; cekKhusus = false; cekUnpaid = false; cekGantiLibur = false;
+    cekTahunan = false; cekIjinSetengah = false; cekIjinFull = false; cekKhusus = false; cekUnpaid = false; cekGantiLibur = false;
     tglTahunan.clear(); tglKhusus.clear(); tglUnpaid.clear(); tglGantiLibur.clear();
     txtKetTahunan.clear(); txtKetKhusus.clear(); txtKetUnpaid.clear(); txtKetGantiLibur.clear();
     cekMasal = false;
@@ -633,10 +658,10 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
     if (!anyChecked) { debugCanSubmitReason = 'Pilih minimal satu jenis cuti'; return false; }
     
     if (cekTahunan) {
-      int lm = AFconvert.keInt(txtAkanDiambil.text);
-      if (lm <= 0) { debugCanSubmitReason = 'Lama cuti tahunan belum diisi'; return false; }
+      double lm = akanDiambilTahunan;
+      if (lm <= 0) { debugCanSubmitReason = formType == 'IJIN' ? 'Lama ijin belum diisi' : 'Lama cuti tahunan belum diisi'; return false; }
       if (!bolehMinusTahunan && sisaHakCuti < 0) { debugCanSubmitReason = 'Lama cuti tidak boleh lebih besar dari sisa cuti yang dapat diambil'; return false; }
-      if (tglTahunan.length != lm) { debugCanSubmitReason = 'Jumlah tanggal cuti tahunan tidak sesuai dengan lama cuti'; return false; }
+      if (tglTahunan.length != expectedTglTahunanCount) { debugCanSubmitReason = formType == 'IJIN' ? 'Jumlah tanggal ijin tidak sesuai dengan lama ijin' : 'Jumlah tanggal cuti tahunan tidak sesuai dengan lama cuti'; return false; }
       if (txtKetTahunan.text.isEmpty) { debugCanSubmitReason = 'Keterangan cuti tahunan belum diisi'; return false; }
     }
     
@@ -687,7 +712,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
         details.add({
             'id': idDetailTahunan,
             'kategori': formType == 'IJIN' ? 'IJIN' : 'TAHUNAN',
-            'lama_hari': AFconvert.keInt(txtAkanDiambil.text),
+            'lama_hari': akanDiambilTahunan,
             'keterangan': txtKetTahunan.text,
             'dates': tglTahunan.map((e) => AFconvert.matYMD(e)).toList(),
         });
