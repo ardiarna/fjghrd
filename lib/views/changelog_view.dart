@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 class ChangelogView extends StatefulWidget {
   const ChangelogView({super.key});
 
-  static const String appVersion = 'v2.2.10';
+  static const String appVersion = 'v2.2.11';
 
   @override
   State<ChangelogView> createState() => _ChangelogViewState();
@@ -46,6 +46,17 @@ class _ChangelogViewState extends State<ChangelogView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildVersion(
+                    version: 'v2.2.11',
+                    date: '01 Des 2026',
+                    emoji: '🚀',
+                    subtitle: 'Ijin Setengah Hari (0.5) & Multi Tanggal Masuk Kembali pada Form Ijin',
+                    items: [
+                      'Dukungan Ijin Setengah Hari (0.5 Hari) pada Form Ijin (FJG & CIC): Penambahan checkbox Setengah Hari dan Full Hari pada inputan Ijin Yang Akan Diambil (input angka otomatis nonaktif dan kosong saat Full Hari tidak dicentang, serta default 1 saat dicentang).',
+                      'Multi Tanggal Masuk Kembali untuk Kategori Ijin: Form Ijin (FJG & CIC) kini mendukung pemilihan lebih dari 1 tanggal masuk kembali seperti pada Form Cuti.',
+                      'Perhitungan Kuota, Carry-Over & Seluruh Report Cuti (Excel/PDF): Jatah cuti tahunan, sisa tahun lalu, dan seluruh laporan cuti (List Cuti, List Cuti Perkaryawan termasuk Rincian Tanggal Cuti, Jadwal Cuti, serta Form Cuti/Ijin) kini mendukung nilai desimal 0.5 dengan porsi 0.5 ditempatkan pada tanggal pertama.',
+                    ],
+                  ),
                   _buildVersion(
                     version: 'v2.2.10',
                     date: '30 Nov 2026',
