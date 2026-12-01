@@ -94,7 +94,7 @@ class JatahCutiTahunanForm extends StatelessWidget {
                   GetBuilder<CutiControl>(
                     id: 'total_jatah',
                     builder: (ctrl) {
-                      return Text('${ctrl.totalCutiJatah}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22, color: Colors.blue));
+                      return Text(ctrl.formatHari(ctrl.totalCutiJatah), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22, color: Colors.blue));
                     },
                   ),
                 ],

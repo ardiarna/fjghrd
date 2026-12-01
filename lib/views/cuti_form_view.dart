@@ -395,6 +395,7 @@ class CutiFormView extends StatelessWidget {
                                 controller: controller.txtAkanDiambil,
                                 enabled: controller.formType != 'IJIN' ? (controller.currentId == '') : (controller.currentId == '' && controller.cekIjinFull),
                                 readOnly: controller.currentId != '' || (controller.formType == 'IJIN' && !controller.cekIjinFull),
+                                backgroudColor: (controller.formType == 'IJIN' && !controller.cekIjinFull) ? Colors.grey.shade200 : null,
                                 keyboard: const TextInputType.numberWithOptions(decimal: true),
                                 suffix: const Padding(padding: EdgeInsets.only(top: 15), child: Text('Hari')),
                                 inputformatters: [

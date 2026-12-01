@@ -226,7 +226,6 @@ class CicCutiControl extends GetxController {
     txtJatahJumlahCuti.addListener(() => update(['form_cuti', 'total_jatah']));
     txtPlusTahunLalu.addListener(() => update(['form_cuti', 'total_jatah']));
     txtMinTahunLalu.addListener(() => update(['form_cuti', 'total_jatah']));
-    txtAkanDiambil.addListener(() { hitungSisa(); update(['form_cuti']); });
     txtLamaMasal.addListener(() { hitungSisa(); update(['form_cuti']); });
     loadCutis();
     loadKaryawan();
