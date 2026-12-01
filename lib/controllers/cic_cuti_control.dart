@@ -722,7 +722,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
   
   bool get canSubmit {
     if (selectedKaryawan == null) { debugCanSubmitReason = ''; return false; }
-    if (formType == 'CUTI') {
+    if (formType == 'CUTI' || formType == 'IJIN') {
         if (tglKembaliMulti.isEmpty) { debugCanSubmitReason = 'Tanggal Masuk Kembali belum diisi'; return false; }
     } else {
         if (txtTanggalKembali.text.isEmpty) { debugCanSubmitReason = 'Tanggal Masuk Kembali belum diisi'; return false; }
@@ -851,7 +851,7 @@ Future<Opsi?> pilihTahun({String value = ''}) async {
         'id': currentId,
         'cic_karyawan_id': selectedKaryawan!.id,
         'jenis_form': formType,
-          'tanggal_kembali': (formType == 'CUTI' && tglKembaliMulti.isNotEmpty) ? tglKembaliMulti.map((d) => AFconvert.matYMD(d)).join(',') : (txtTanggalKembali.text.isNotEmpty ? AFconvert.matYMD(AFconvert.keTanggal(txtTanggalKembali.text) ?? DateTime.now()) : null),
+          'tanggal_kembali': ((formType == 'CUTI' || formType == 'IJIN') && tglKembaliMulti.isNotEmpty) ? tglKembaliMulti.map((d) => AFconvert.matYMD(d)).join(',') : (txtTanggalKembali.text.isNotEmpty ? AFconvert.matYMD(AFconvert.keTanggal(txtTanggalKembali.text) ?? DateTime.now()) : null),
         'tahun': AFconvert.keInt(filterTahun.value),
         'details': details,
     };

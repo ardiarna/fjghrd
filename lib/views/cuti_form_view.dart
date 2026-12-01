@@ -39,7 +39,7 @@ class CutiFormView extends StatelessWidget {
                   if(controller.selectedKaryawan != null) ...[
                     _buildKaryawanInfo(),
 
-                    if (controller.formType == 'CUTI')
+                    if (controller.formType == 'CUTI' || controller.formType == 'IJIN')
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 11, 20, 0),
                         child: _buildDateSelector(context, 'Tgl Masuk Kembali', controller.tglKembaliMulti, max: 99, readOnly: controller.currentId != ''),
