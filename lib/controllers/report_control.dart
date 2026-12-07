@@ -57,35 +57,44 @@ class ReportControl extends GetxController {
     }
   }
 
-  Future<void> downloadJadwalCutiPdf() async {
+  Future<void> _downloadJadwalReport(String url, String successLabel, String errPrefix) async {
     AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'cuti/excel/pdf-jadwal-cuti/${filterTahun.value}');
+    var hasil = await AFdatabase.download(url: url);
     Get.back();
-    if(hasil.success) {
+    if (hasil.success) {
       AFwidget.formWarning(
-        label: 'Laporan PDF Jadwal Cuti telah berhasil dibuat. Silakan periksa directory Download anda (${hasil.message})',
+        label: '$successLabel (${hasil.message})',
         warna: Colors.green,
         ikon: Icons.info,
       );
     } else {
-      AFwidget.formWarning(label: 'Gagal membuat PDF. [${hasil.message}]');
+      AFwidget.formWarning(label: '$errPrefix [${hasil.message}]');
     }
   }
 
-  Future<void> downloadJadwalCuti() async {
-    AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'cuti/excel/jadwal/${filterTahun.value}');
-    Get.back();
-    if(hasil.success) {
-      AFwidget.formWarning(
-        label: 'Laporan Jadwal Cuti telah berhasil dibuat. Silakan periksa directory Download anda (${hasil.message})',
-        warna: Colors.green,
-        ikon: Icons.info,
-      );
-    } else {
-      AFwidget.formWarning(label: 'Gagal membuat excel. [${hasil.message}]');
-    }
-  }
+  Future<void> downloadJadwalCutiPdf() => _downloadJadwalReport(
+    'cuti/excel/pdf-jadwal-cuti/${filterTahun.value}',
+    'Laporan PDF Jadwal Cuti telah berhasil dibuat. Silakan periksa directory Download anda',
+    'Gagal membuat PDF.',
+  );
+
+  Future<void> downloadJadwalCuti() => _downloadJadwalReport(
+    'cuti/excel/jadwal/${filterTahun.value}',
+    'Laporan Jadwal Cuti telah berhasil dibuat. Silakan periksa directory Download anda',
+    'Gagal membuat excel.',
+  );
+
+  Future<void> downloadJadwalCutiEnPdf() => _downloadJadwalReport(
+    'cuti/excel/pdf-jadwal-cuti-divisi/EN/${filterTahun.value}',
+    'Laporan PDF Jadwal Cuti ENGINEERING DEPT telah berhasil dibuat. Silakan periksa directory Download anda',
+    'Gagal membuat PDF.',
+  );
+
+  Future<void> downloadJadwalCutiEn() => _downloadJadwalReport(
+    'cuti/excel/jadwal-divisi/EN/${filterTahun.value}',
+    'Laporan Jadwal Cuti ENGINEERING DEPT telah berhasil dibuat. Silakan periksa directory Download anda',
+    'Gagal membuat excel.',
+  );
 
   Future<void> downloadCutiTanpaPotonganPdf() async {
     Get.back();

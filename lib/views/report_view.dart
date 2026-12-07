@@ -816,6 +816,7 @@ class ReportView extends StatelessWidget {
       {'label': 'Data Pendidikan Karyawan', 'onDownloadExcel': () { Get.back(); controller.dowloadDataPendidikanKaryawan(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadDataPendidikanKaryawanPdf(); }},
       {'label': 'Data Pelatihan Karyawan', 'onDownloadExcel': () { Get.back(); controller.dowloadDataPelatihanKaryawan(); }, 'onDownloadPdf': () { Get.back(); controller.dowloadDataPelatihanKaryawanPdf(); }},
       {'label': 'Data Karyawan Per Joint', 'onModalTap': () { Get.back(); dialogDataKaryawanPerJoint(); }},
+      {'label': 'Jadwal Cuti ENGINEERING DEPT', 'onDownloadExcel': () { Get.back(); controller.downloadJadwalCutiEn(); }, 'onDownloadPdf': () { Get.back(); controller.downloadJadwalCutiEnPdf(); }},
     ];
     
     for (var div in controller.listDivisi) {
