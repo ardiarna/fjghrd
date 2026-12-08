@@ -52,6 +52,9 @@ class KaryawanControl extends GetxController {
 
   Karyawan current = Karyawan();
   RxList<Karyawan> listKaryawan = <Karyawan>[].obs;
+  RxInt karyawanVersion = 0.obs;
+  bool isKaryawanLoaded = false;
+  final List<Worker> _workers = [];
   RxList<Karyawan> listCalonKaryawan = <Karyawan>[].obs;
   RxList<Karyawan> listMantanKaryawan = <Karyawan>[].obs;
   List<Karyawan> listUlangTahun = [];
@@ -245,9 +248,17 @@ class KaryawanControl extends GetxController {
     hitungTotalPhk();
   }
 
+  void _clearPayrollPhkForms() {
+    for (final item in listPayrollPhkForms) {
+      item.dispose();
+    }
+    listPayrollPhkForms.clear();
+  }
+
   void hapusPayrollPhkFormItem(int index) {
     if (index > 0 && index < listPayrollPhkForms.length) {
-      listPayrollPhkForms.removeAt(index);
+      final removed = listPayrollPhkForms.removeAt(index);
+      removed.dispose();
       hitungTotalPhk();
     }
   }
@@ -530,6 +541,8 @@ class KaryawanControl extends GetxController {
               1;
         }
         listKaryawan.assignAll(tempKaryawans);
+        isKaryawanLoaded = true;
+        karyawanVersion.value++;
       }
     } finally {
       isLoadingKaryawan.value = false;
@@ -1024,7 +1037,7 @@ class KaryawanControl extends GetxController {
       if(keluargaHubungan == '') {
         throw ValidationException('Silakan pilih hubungan keluarga dengan karyawan');
       }
-      if(txtTempatLahir.text.isEmpty || txtTanggalLahir.text.isEmpty) {
+      if(txtKeluargaTempatLahir.text.isEmpty || txtKeluargaTanggalLahir.text.isEmpty) {
         throw ValidationException('Tempat & tanggal lahir harus diisi');
       }
       var a = KeluargaKaryawan(
@@ -1500,7 +1513,7 @@ class KaryawanControl extends GetxController {
     txtKetLain.text = current.uangPhk.ketLain;
     txtKetPotLain.text = current.uangPhk.ketPotLain;
 
-    listPayrollPhkForms.clear();
+    _clearPayrollPhkForms();
     originalPayrollPhkIds.clear();
 
     if (current.aktif == 'Y' || current.phk.id.isEmpty) {
@@ -1623,7 +1636,7 @@ class KaryawanControl extends GetxController {
     txtKetLain.text = targetPhk.uangPhk.ketLain;
     txtKetPotLain.text = targetPhk.uangPhk.ketPotLain;
 
-    listPayrollPhkForms.clear();
+    _clearPayrollPhkForms();
     originalPayrollPhkIds.clear();
 
     sertakanKalkulasiPhk.value = targetPhk.uangPhkId.isNotEmpty || targetPhk.uangPhk.id.isNotEmpty;
@@ -2733,19 +2746,23 @@ class KaryawanControl extends GetxController {
     bulanPhk = Opsi(value: '${_now.month}', label: mapBulan[_now.month]!);
     loadDataBeranda();
     loadStartupMasterData();
-    loadKaryawans();
-    ever(authControl.karyawanUpdateTrigger, (_) {
+    _workers.add(ever(authControl.karyawanUpdateTrigger, (_) {
       isDemografiLoaded = false;
       isCalonLoaded = false;
       isMantanLoaded = false;
       loadDataBeranda();
-    });
-    ever(authControl.masterDataUpdateTrigger, (_) => loadAllData());
+    }));
+    _workers.add(ever(authControl.masterDataUpdateTrigger, (_) => loadAllData()));
     super.onInit();
   }
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
+    _clearPayrollPhkForms();
     gridStateManager = null;
     gridCalonStateManager = null;
     gridMantanStateManager = null;

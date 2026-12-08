@@ -13,14 +13,32 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 
-class PayrollForm extends StatelessWidget {
-  PayrollForm({this.isEdit = false, super.key});
+class PayrollForm extends StatefulWidget {
+  const PayrollForm({this.isEdit = false, super.key});
 
   final bool isEdit;
+
+  @override
+  State<PayrollForm> createState() => _PayrollFormState();
+}
+
+class _PayrollFormState extends State<PayrollForm> {
+  bool get isEdit => widget.isEdit;
 
   final PayrollControl controller = Get.isRegistered<PayrollControl>()
       ? Get.find<PayrollControl>()
       : Get.put(PayrollControl());
+
+  List<PlutoRow> _cachedRows = const [];
+  int _lastDetilVersion = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadDetilPayrolls();
+    });
+  }
 
   List<PlutoRow> _buildRows(List<Payroll> rowData) {
     return rowData.map((e) {
@@ -1196,7 +1214,6 @@ class PayrollForm extends StatelessWidget {
         },
       ),
     ];
-    controller.loadDetilPayrolls();
     return Column(
       children: [
         GetBuilder<PayrollControl>(
@@ -1254,9 +1271,14 @@ class PayrollForm extends StatelessWidget {
         ),
         Expanded(
           child: Obx(() {
+              final ver = controller.detilVersion.value;
+              if (ver != _lastDetilVersion) {
+                _lastDetilVersion = ver;
+                _cachedRows = _buildRows(controller.listDetilPayroll);
+              }
               return AFPlutoGrid(
                 columns: columns,
-                rows: _buildRows(controller.listDetilPayroll),
+                rows: _cachedRows,
                 columnGroups: columnGroups,
                 isLoading: controller.isLoadingDetil.value,
                 onLoaded: (PlutoGridOnLoadedEvent ev) {

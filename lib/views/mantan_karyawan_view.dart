@@ -32,7 +32,7 @@ class MantanKaryawanView extends StatelessWidget {
           'area': PlutoCell(value: rowData[index].area.nama),
           'id': PlutoCell(value: rowData[index].id),
           'nama': PlutoCell(value: rowData[index].nama),
-          'tahun': PlutoCell(value: rowData[index].tanggalKeluar!.year),
+          'tahun': PlutoCell(value: rowData[index].tanggalKeluar?.year ?? 0),
           'tanggal_masuk': PlutoCell(value: '${AFconvert.matDate(rowData[index].tanggalMasuk)} s/d ${AFconvert.matDate(rowData[index].tanggalKeluar)}'),
           'usia': PlutoCell(value: DurasiTanggal.diff(rowData[index].tanggalLahir ?? now, now).tahun),
             'agama': PlutoCell(value: rowData[index].agama.nama),

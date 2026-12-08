@@ -750,7 +750,16 @@ class _BerandaViewState extends State<BerandaView> {
                                             ),
                                           );
                                         }
-                                    return AFwidget.circularProgress();
+                                    if (snap.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return AFwidget.circularProgress();
+                                    }
+                                    return const Center(
+                                      child: Text(
+                                        'Belum ada data overtime tahun ini',
+                                        style: TextStyle(color: Colors.grey),
+                                      ),
+                                    );
                                   },
                                 ),
                               ),
@@ -909,7 +918,16 @@ class _BerandaViewState extends State<BerandaView> {
                                         ],
                                       );
                                     }
-                                    return AFwidget.circularProgress();
+                                    if (snap.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return AFwidget.circularProgress();
+                                    }
+                                    return const Center(
+                                      child: Text(
+                                        'Belum ada data payroll tahun ini',
+                                        style: TextStyle(color: Colors.grey),
+                                      ),
+                                    );
                                   },
                                 ),
                               ),
@@ -1012,7 +1030,16 @@ class _BerandaViewState extends State<BerandaView> {
                                         ),
                                       );
                                     }
-                                    return AFwidget.circularProgress();
+                                    if (snap.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return AFwidget.circularProgress();
+                                    }
+                                    return const Center(
+                                      child: Text(
+                                        'Belum ada data medical tahun ini',
+                                        style: TextStyle(color: Colors.grey),
+                                      ),
+                                    );
                                   },
                                 ),
                               ),

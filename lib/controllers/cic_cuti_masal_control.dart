@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:fjghrd/controllers/cic_cuti_control.dart';
 import 'package:fjghrd/views/cic_jatah_cuti_tahunan_form.dart';
 
@@ -37,13 +38,12 @@ class CicCutiMasalControl extends GetxController {
   bool isGenerated = false;
   bool cutiMasalPotongJatah = true;
 
+  Timer? _searchDebounce;
+
   @override
   void onInit() {
     super.onInit();
-    txtKeperluan.addListener(update);
-    txtTglKembali.addListener(update);
-    txtLamaHariGlobal.addListener(update);
-    txtCari.addListener(update);
+    txtCari.addListener(_onCariChanged);
     
     int startTahun = 2024;
     for (int i = 0; i < 10; i++) {
@@ -73,8 +73,17 @@ class CicCutiMasalControl extends GetxController {
     }
   }
 
+  void _onCariChanged() {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+      update();
+    });
+  }
+
   @override
   void onClose() {
+    _searchDebounce?.cancel();
+    txtCari.removeListener(_onCariChanged);
     txtKeperluan.dispose();
     txtTglKembali.dispose();
     txtLamaHariGlobal.dispose();

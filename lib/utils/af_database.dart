@@ -157,6 +157,12 @@ abstract class AFdatabase {
             if (a["data"] is List) {
               hasil.daftar = a["data"];
             }
+            for (final entry in a.entries) {
+              final k = entry.key.toString();
+              if (k != 'status' && k != 'message' && k != 'data') {
+                hasil.meta[k] = entry.value;
+              }
+            }
           } else {
             hasil.message = a["message"] ?? "Terjadi kesalahan";
           }
@@ -207,31 +213,35 @@ abstract class AFdatabase {
         return Hasil(message: 'Tidak bisa akses folder Downloads');
       }
       
-      String savePath = '${downloadsDir.path}/file_download.xlsx';
-      
-      var response = await _dio.get(
-          rute, 
-          options: Options(
-              responseType: ResponseType.bytes,
-          )
+      String savePath = '${downloadsDir.path}/file_download.bin';
+      String? headerFilename;
+
+      final response = await _dio.download(
+        rute,
+        (Headers responseHeaders) {
+          final disposition = responseHeaders.value('content-disposition');
+          if (disposition != null && disposition.contains('filename=')) {
+            String rawName = disposition.split('filename=').last.replaceAll('"', '').trim();
+            // Sanitasi karakter path agar tidak keluar dari folder Downloads
+            rawName = rawName.split('/').last.split('\\').last;
+            if (rawName.isNotEmpty) {
+              headerFilename = rawName;
+            }
+          }
+          if (headerFilename != null) {
+            savePath = '${downloadsDir.path}/$headerFilename';
+          } else if (rute.toLowerCase().contains('pdf')) {
+            savePath = '${downloadsDir.path}/file_download.pdf';
+          } else {
+            savePath = '${downloadsDir.path}/file_download.xlsx';
+          }
+          return savePath;
+        },
+        deleteOnError: true,
       );
 
-      // debugPrint('--- API DOWNLOAD REQUEST ---');
-      // debugPrint('URL: $rute');
-      // debugPrint('Status: ${response.statusCode}');
-      
       if (response.statusCode == 200) {
-        final disposition = response.headers.value('content-disposition');
-        if (disposition != null && disposition.contains('filename=')) {
-          String filename = disposition.split('filename=').last.replaceAll('"', '');
-          savePath = '${downloadsDir.path}/$filename';
-        }
-        
         final file = File(savePath);
-        if (await file.exists()) {
-          await file.delete();
-        }
-        await file.writeAsBytes(response.data);
         final Uri uri = Uri.file(file.path);
         if (await file.exists()) {
           await launchUrl(uri);

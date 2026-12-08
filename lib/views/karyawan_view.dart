@@ -14,13 +14,34 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 
-class KaryawanView extends StatelessWidget {
-  KaryawanView({super.key});
+class KaryawanView extends StatefulWidget {
+  const KaryawanView({super.key});
 
+  @override
+  State<KaryawanView> createState() => _KaryawanViewState();
+}
+
+class _KaryawanViewState extends State<KaryawanView> {
   final KaryawanControl controller = Get.isRegistered<KaryawanControl>()
       ? Get.find<KaryawanControl>()
       : Get.put(KaryawanControl());
   final homeControl = Get.find<HomeControl>();
+
+  List<PlutoRow> _cachedRows = const [];
+  int _lastKaryawanVersion = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!controller.isKaryawanLoaded) {
+        controller.loadKaryawans();
+      }
+      if (controller.listStatusKerja.isEmpty) {
+        controller.loadStatusKerjas();
+      }
+    });
+  }
 
   List<PlutoRow> _buildRows(List<Karyawan> rowData) {
     var now = DateTime.now();
@@ -349,9 +370,6 @@ class KaryawanView extends StatelessWidget {
         hide: true,
       ),
     ];
-    if (controller.listStatusKerja.isEmpty) {
-      controller.loadStatusKerjas();
-    }
     return Column(
       children: [
         Container(
@@ -514,9 +532,14 @@ class KaryawanView extends StatelessWidget {
         ),
         Expanded(
           child: Obx(() {
+              final ver = controller.karyawanVersion.value;
+              if (ver != _lastKaryawanVersion) {
+                _lastKaryawanVersion = ver;
+                _cachedRows = _buildRows(controller.listKaryawan);
+              }
               return AFPlutoGrid(
                 columns: columns,
-                rows: _buildRows(controller.listKaryawan),
+                rows: _cachedRows,
                 columnGroups: columnGroups,
                 isLoading: controller.isLoadingKaryawan.value,
                 onChanged: (PlutoGridOnChangedEvent event) {},

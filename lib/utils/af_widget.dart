@@ -95,7 +95,7 @@ abstract class AFwidget {
       return showCupertinoModalPopup<DateTime?>(
         context: context,
         builder: (_) {
-          DateTime? tgl;
+          DateTime tgl = tanggalInisial;
           return Container(
             height: 251,
             // margin: EdgeInsets.only(

@@ -246,11 +246,19 @@ class CutiMasalView extends StatelessWidget {
                 const Divider(height: 1, thickness: 1),
                 // BODY
                 Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
-                    child: Column(
-                      children: controller.listKaryawan.where((k) => k.nama.toLowerCase().contains(controller.txtCari.text.toLowerCase())).map((k) {
-                        return Container(
+                  child: Builder(
+                    builder: (_) {
+                      final query = controller.txtCari.text.toLowerCase();
+                      final filtered = query.isEmpty
+                          ? controller.listKaryawan
+                          : controller.listKaryawan
+                              .where((k) => k.nama.toLowerCase().contains(query))
+                              .toList();
+                      return ListView.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (_, idx) {
+                          final k = filtered[idx];
+                          return Container(
                           decoration: BoxDecoration(
                             color: !k.isChecked ? Colors.grey.withValues(alpha: 0.1) : null,
                             border: const Border(bottom: BorderSide(color: Colors.black12)),
@@ -432,8 +440,9 @@ class CutiMasalView extends StatelessWidget {
                             ],
                           ),
                         );
-                      }).toList(),
-                    ),
+                        },
+                      );
+                    },
                   ),
                 ),
               ],

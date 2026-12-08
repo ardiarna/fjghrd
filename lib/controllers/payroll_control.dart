@@ -35,7 +35,9 @@ class PayrollControl extends GetxController {
   RxList<Payroll> listPayroll = <Payroll>[].obs;
   RxBool isLoadingPayroll = false.obs;
   RxList<Payroll> listDetilPayroll = <Payroll>[].obs;
+  RxInt detilVersion = 0.obs;
   RxBool isLoadingDetil = false.obs;
+  final List<Worker> _workers = [];
   List<Karyawan> listKaryawan = [];
   Map<String, int> totalKaryawanPerArea = {};
   Map<String, List<Karyawan>> karyawanPerArea = {};
@@ -111,6 +113,7 @@ class PayrollControl extends GetxController {
       var hasil = await _payrollRepo.findDetail(currentPayroll.id);
       if (hasil.success) {
         listDetilPayroll.assignAll(hasil.daftar.map((data) => Payroll.fromMap(data)).toList());
+        detilVersion.value++;
       }
     } finally {
       isLoadingDetil.value = false;
@@ -429,7 +432,7 @@ class PayrollControl extends GetxController {
   @override
   void onInit() {
     loadKaryawans();
-    ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawans());
+    _workers.add(ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawans()));
     filterTahun = Opsi(value: '${_now.year}', label: '${_now.year}');
     tahun = Opsi(value: '${_now.year}', label: '${_now.year}');
     bulan = Opsi(value: '${_now.month}', label: mapBulan[_now.month]!);
@@ -472,6 +475,10 @@ class PayrollControl extends GetxController {
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtTanggalAwal.dispose();
     txtTanggalAkhir.dispose();
     txtCutOffAwal.dispose();

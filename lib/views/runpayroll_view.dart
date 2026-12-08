@@ -14,16 +14,31 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 
-//ignore: must_be_immutable
-class RunpayrollView extends StatelessWidget {
-  RunpayrollView({super.key});
+class RunpayrollView extends StatefulWidget {
+  const RunpayrollView({super.key});
 
+  @override
+  State<RunpayrollView> createState() => _RunpayrollViewState();
+}
+
+class _RunpayrollViewState extends State<RunpayrollView> {
   final PayrollControl controller = Get.isRegistered<PayrollControl>()
       ? Get.find<PayrollControl>()
       : Get.put(PayrollControl());
   final DateTime now = DateTime.now();
 
   PlutoGridStateManager? stateManager;
+
+  @override
+  void initState() {
+    super.initState();
+    controller.resetRunPayrollNote();
+    controller.txtTanggalAwal.text = AFconvert.matYMD(DateTime(now.month == 1 ? (now.year - 1) : now.year, now.month == 1 ? 12 : now.month - 1, 19));
+    controller.txtTanggalAkhir.text = AFconvert.matYMD(DateTime(now.year, now.month, 18));
+    controller.tahun = Opsi(value: '${now.year}', label: '${now.year}');
+    controller.bulan = Opsi(value: '${now.month}', label: mapBulan[now.month]!);
+    controller.homeControl.kontener = wgPeriode();
+  }
 
   List<PlutoRow> _buildRows(List<Karyawan> rowData) {
     // 1. Pre-grouping data per karyawan_id (O(M) single-pass)
@@ -1301,12 +1316,6 @@ class RunpayrollView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    controller.resetRunPayrollNote();
-    controller.txtTanggalAwal.text = AFconvert.matYMD(DateTime(now.month == 1 ? (now.year-1) : now.year, now.month == 1 ? 12 : now.month-1, 19));
-    controller.txtTanggalAkhir.text = AFconvert.matYMD(DateTime(now.year, now.month, 18));
-    controller.tahun = Opsi(value: '${now.year}', label: '${now.year}');
-    controller.bulan = Opsi(value: '${now.month}', label: mapBulan[now.month]!);
-    controller.homeControl.kontener = wgPeriode();
     return GetBuilder<PayrollControl>(
       id: 'runpayroll_root',
       builder: (_) {

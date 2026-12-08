@@ -12,13 +12,9 @@ dependencies:
 
   cupertino_icons: ^1.0.9
   currency_text_input_formatter: ^2.3.0
-  dotted_border: ^3.1.0
   fl_chart: ^1.2.0
   get: ^4.7.3
-  http: ^1.6.0
-  image_picker: ^1.2.1
   intl: ^0.20.2
-  mime: ^2.0.0
   path_provider: ^2.1.5
   pluto_grid: ^8.1.0
   shared_preferences: ^2.5.5

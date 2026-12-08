@@ -1,3 +1,4 @@
+import 'package:fjghrd/controllers/home_control.dart';
 import 'package:fjghrd/models/user.dart';
 import 'package:fjghrd/repositories/login_repository.dart';
 import 'package:fjghrd/repositories/user_repository.dart';
@@ -41,6 +42,9 @@ class AuthControl extends GetxController {
         Get.offAllNamed(Rute.login);
       }
       update();
+      if (Get.isRegistered<HomeControl>()) {
+        Get.find<HomeControl>().update();
+      }
     }
   }
 
