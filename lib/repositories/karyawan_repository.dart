@@ -9,6 +9,10 @@ class KaryawanRepository {
     );
   }
 
+  Future<Hasil> masterDataBootstrap() async {
+    return await AFdatabase.send(url: 'master-data/bootstrap');
+  }
+
   Future<Hasil> demografi() async {
     return await AFdatabase.send(url: 'karyawan/demografi');
   }

@@ -2235,25 +2235,76 @@ class KaryawanControl extends GetxController {
     await loadAreas();
   }
 
-  /// Lazy loading data master dropdown yang hanya digunakan di form / dialog
+  /// Lazy loading data master dropdown yang hanya digunakan di form / dialog.
+  /// Menggunakan 1 request ter-cache `master-data/bootstrap` dengan fallback ke endpoint lama.
   Future<void> loadFormData({bool force = false}) async {
     if (isLoadingFormData) return;
     if (isFormDataLoaded && !force) return;
     isLoadingFormData = true;
     try {
-      await Future.wait([
-        if (listArea.isEmpty || force) loadAreas(),
-        if (listStatusKerja.isEmpty || force) loadStatusKerjas(),
-        if (listAgama.isEmpty || force) loadAgamas(),
-        if (listDivisi.isEmpty || force) loadDivisis(),
-        if (listJabatan.isEmpty || force) loadJabatans(),
-        if (listPendidikan.isEmpty || force) loadPendidikans(),
-        if (listTraining.isEmpty || force) loadTrainings(),
-        if (listStatusPhk.isEmpty || force) loadStatusPhks(),
-        if (listPtkp.isEmpty || force) loadPtkps(),
-      ]);
+      final hasil = await _repo.masterDataBootstrap();
+      if (hasil.success && hasil.data.isNotEmpty) {
+        final d = hasil.data;
+        if (d['areas'] is List) {
+          listArea = (d['areas'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['nama']), data: e))
+              .toList();
+        }
+        if (d['status_kerjas'] is List) {
+          listStatusKerja = (d['status_kerjas'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['nama']), data: e))
+              .toList();
+        }
+        if (d['agamas'] is List) {
+          listAgama = (d['agamas'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['nama']), data: e))
+              .toList();
+        }
+        if (d['divisis'] is List) {
+          listDivisi = (d['divisis'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: '${e['nama']} (${e['kode']})', data: e))
+              .toList();
+        }
+        if (d['jabatans'] is List) {
+          listJabatan = (d['jabatans'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['nama']), data: e))
+              .toList();
+        }
+        if (d['pendidikans'] is List) {
+          listPendidikan = (d['pendidikans'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['nama']), data: e))
+              .toList();
+        }
+        if (d['trainings'] is List) {
+          listTraining = (d['trainings'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['nama']), data: e))
+              .toList();
+        }
+        if (d['status_phks'] is List) {
+          listStatusPhk = (d['status_phks'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['nama']), data: e))
+              .toList();
+        }
+        if (d['ptkps'] is List) {
+          listPtkp = (d['ptkps'] as List)
+              .map((e) => Opsi(value: AFconvert.keString(e['id']), label: AFconvert.keString(e['kode']), data: e))
+              .toList();
+        }
+      } else {
+        await Future.wait([
+          if (listArea.isEmpty || force) loadAreas(),
+          if (listStatusKerja.isEmpty || force) loadStatusKerjas(),
+          if (listAgama.isEmpty || force) loadAgamas(),
+          if (listDivisi.isEmpty || force) loadDivisis(),
+          if (listJabatan.isEmpty || force) loadJabatans(),
+          if (listPendidikan.isEmpty || force) loadPendidikans(),
+          if (listTraining.isEmpty || force) loadTrainings(),
+          if (listStatusPhk.isEmpty || force) loadStatusPhks(),
+          if (listPtkp.isEmpty || force) loadPtkps(),
+        ]);
+      }
       isFormDataLoaded = true;
-      update(['form_karyawan']);
+      update(['form_karyawan', 'summary_karyawan', 'filter_karyawan']);
     } finally {
       isLoadingFormData = false;
     }
