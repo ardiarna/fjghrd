@@ -318,13 +318,15 @@ class MedicalControl extends GetxController {
     return a;
   }
 
+  final List<Worker> _workers = [];
+
   @override
   void onInit() {
-    ever(authControl.karyawanUpdateTrigger, (_) {
+    _workers.add(ever(authControl.karyawanUpdateTrigger, (_) {
       if (listKaryawan.isNotEmpty) {
         loadKaryawans();
       }
-    });
+    }));
     filterTahun = Opsi(value: '${_now.year}', label: '${_now.year}');
     filterBulan = Opsi(value: '${_now.month}', label: mapBulan[_now.month]!);
     tahun = Opsi(value: '${_now.year}', label: '${_now.year}');
@@ -339,6 +341,10 @@ class MedicalControl extends GetxController {
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtId.dispose();
     txtJumlah.dispose();
     txtKeterangan.dispose();

@@ -23,4 +23,11 @@ class LoginRepository {
     return await AFdatabase.send(url: "logout");
   }
 
+  Future<Hasil> refresh() async {
+    return await AFdatabase.send(
+      url: "auth/refresh",
+      methodeRequest: MethodeRequest.post,
+    );
+  }
+
 }

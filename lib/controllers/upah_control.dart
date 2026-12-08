@@ -112,10 +112,12 @@ class UpahControl extends GetxController {
     return a;
   }
 
+  final List<Worker> _workers = [];
+
   @override
   void onInit() {
     loadKaryawans();
-    ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawans());
+    _workers.add(ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawans()));
     txtUangMakan = TextEditingController();
     txtGaji = TextEditingController();
     super.onInit();
@@ -123,6 +125,10 @@ class UpahControl extends GetxController {
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtUangMakan.dispose();
     txtGaji.dispose();
     super.onClose();

@@ -330,10 +330,12 @@ class PenghasilanControl extends GetxController {
     update(['form_penghasilan']);
   }
 
+  final List<Worker> _workers = [];
+
   @override
   void onInit() {
     loadKaryawans();
-    ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawans());
+    _workers.add(ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawans()));
     filterTahun = Opsi(value: '${_now.year}', label: '${_now.year}');
     filterBulan = Opsi(value: '${_now.month}', label: mapBulan[_now.month]!);
     tahun = Opsi(value: '${_now.year}', label: '${_now.year}');
@@ -352,6 +354,10 @@ class PenghasilanControl extends GetxController {
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtId.dispose();
     txtTanggal.dispose();
     txtHari.dispose();

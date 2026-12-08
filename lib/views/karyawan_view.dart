@@ -136,17 +136,18 @@ class _KaryawanViewState extends State<KaryawanView> {
                 color: Colors.green,
                 padding: const EdgeInsets.all(0),
               ),
-              IconButton(
-                onPressed: () {
-                  controller.payrollView(rdrCtx.row.cells['id']!.value);
-                },
-                icon: const Icon(
-                  Icons.assignment_outlined,
+              if (controller.authControl.user.role != 'user')
+                IconButton(
+                  onPressed: () {
+                    controller.payrollView(rdrCtx.row.cells['id']!.value);
+                  },
+                  icon: const Icon(
+                    Icons.assignment_outlined,
+                  ),
+                  iconSize: 18,
+                  color: Colors.lightBlueAccent,
+                  padding: const EdgeInsets.all(0),
                 ),
-                iconSize: 18,
-                color: Colors.lightBlueAccent,
-                padding: const EdgeInsets.all(0),
-              ),
             ],
           );
         },

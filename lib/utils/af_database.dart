@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -23,6 +24,7 @@ abstract class AFdatabase {
 
   // Create a singleton Dio instance with interceptors
   static final Dio _dio = _createDio();
+  static Completer<bool>? _refreshCompleter;
 
   static Dio _createDio() {
     Dio dio = Dio(BaseOptions(
@@ -42,22 +44,48 @@ abstract class AFdatabase {
         return handler.next(response);
       },
       onError: (DioException e, handler) async {
-        if (e.response?.statusCode == 401) {
-          // Attempt token refresh or relogin
-          bool relogin = await _authControl.relogin();
-          if (relogin) {
+        final reqPath = e.requestOptions.path;
+        final isAuthPath = reqPath == 'login' ||
+            reqPath == 'register' ||
+            reqPath == 'refresh' ||
+            reqPath == 'auth/refresh' ||
+            reqPath.endsWith('/login') ||
+            reqPath.endsWith('/auth/refresh');
+        final alreadyRetried = e.requestOptions.extra['_retried'] == true;
+
+        if (e.response?.statusCode == 401 && !isAuthPath && !alreadyRetried) {
+          bool refreshed = false;
+          if (_refreshCompleter != null) {
+            refreshed = await _refreshCompleter!.future;
+          } else {
+            _refreshCompleter = Completer<bool>();
             try {
-              // Retry the exact same request with the new token
+              refreshed = await _authControl.refreshToken();
+              _refreshCompleter!.complete(refreshed);
+            } catch (_) {
+              _refreshCompleter!.complete(false);
+            } finally {
+              _refreshCompleter = null;
+            }
+          }
+
+          if (refreshed) {
+            try {
+              final newHeaders = Map<String, dynamic>.from(e.requestOptions.headers);
+              newHeaders['Authorization'] = 'Bearer ${_authControl.user.tokenJWT}';
+              final newExtra = Map<String, dynamic>.from(e.requestOptions.extra);
+              newExtra['_retried'] = true;
+
               var retryResponse = await dio.request(
                 e.requestOptions.path,
                 data: e.requestOptions.data,
                 queryParameters: e.requestOptions.queryParameters,
                 options: Options(
                   method: e.requestOptions.method,
-                  headers: e.requestOptions.headers..['Authorization'] = 'Bearer ${_authControl.user.tokenJWT}',
+                  headers: newHeaders,
                   responseType: e.requestOptions.responseType,
                   contentType: e.requestOptions.contentType,
-                  extra: e.requestOptions.extra,
+                  extra: newExtra,
                   validateStatus: e.requestOptions.validateStatus,
                   receiveTimeout: e.requestOptions.receiveTimeout,
                   sendTimeout: e.requestOptions.sendTimeout,
@@ -65,7 +93,6 @@ abstract class AFdatabase {
               );
               return handler.resolve(retryResponse);
             } catch (retryError) {
-              // debugPrint('--- RETRY ERROR: $retryError');
               return handler.next(e);
             }
           } else {

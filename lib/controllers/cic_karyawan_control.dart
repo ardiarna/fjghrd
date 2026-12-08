@@ -930,31 +930,43 @@ AFwidget.dialog(
       AFwidget.formWarning(label: hasil.message);
     }
   }
-  Future<Opsi?> _fetchAndPick(String url, String title, String value) async {
-    AFwidget.loading();
-    var hasil = await AFdatabase.send(url: url, methodeRequest: MethodeRequest.get);
-    Get.back();
-    if(hasil.success) {
-      List<Opsi> list = hasil.daftar.map((e) => Opsi(value: e['id'].toString(), label: e['nama'] ?? e['kode'] ?? '', data: e)).toList();
-      return await AFcombobox.bottomSheet(
-        listOpsi: list,
-        valueSelected: value,
-        judul: title,
-      );
+  final Map<String, List<Opsi>> _masterCache = {};
+  final List<Worker> _workers = [];
+
+  Future<Opsi?> _fetchAndPick(String url, String title, String value, {bool withSemua = false}) async {
+    List<Opsi>? cached = _masterCache[url];
+    if (cached == null) {
+      AFwidget.loading();
+      var hasil = await AFdatabase.send(url: url, methodeRequest: MethodeRequest.get);
+      Get.back();
+      if (!hasil.success) return null;
+      cached = hasil.daftar
+          .map((e) => Opsi(value: e['id'].toString(), label: e['nama'] ?? e['kode'] ?? '', data: e))
+          .toList();
+      _masterCache[url] = cached;
     }
-    return null;
+    final list = List<Opsi>.from(cached);
+    if (withSemua) {
+      list.add(Opsi(value: '', label: 'SEMUA'));
+    }
+    return await AFcombobox.bottomSheet(
+      listOpsi: list,
+      valueSelected: value,
+      judul: title,
+    );
   }
 
   Future<Opsi?> pilihAgama({String value = ''}) async => await _fetchAndPick('agama', 'Pilih Agama', value);
-  Future<Opsi?> pilihArea({String value = '', bool withSemua = false}) async => await _fetchAndPick('area', 'Pilih Area', value);
+  Future<Opsi?> pilihArea({String value = '', bool withSemua = false}) async => await _fetchAndPick('area', 'Pilih Area', value, withSemua: withSemua);
   Future<Opsi?> pilihDivisi({String value = ''}) async => await _fetchAndPick('divisi', 'Pilih Divisi', value);
   Future<Opsi?> pilihJabatan({String value = ''}) async => await _fetchAndPick('jabatan', 'Pilih Jabatan', value);
   Future<Opsi?> pilihPendidikan({String value = ''}) async => await _fetchAndPick('pendidikan', 'Pilih Pendidikan', value);
-  Future<Opsi?> pilihStatusKerja({String value = '', bool withSemua = false}) async => await _fetchAndPick('status_kerja', 'Pilih Status Kerja', value);
+  Future<Opsi?> pilihStatusKerja({String value = '', bool withSemua = false}) async => await _fetchAndPick('status_kerja', 'Pilih Status Kerja', value, withSemua: withSemua);
   Future<Opsi?> pilihPtkp({String value = ''}) async => await _fetchAndPick('ptkp', 'Pilih PTKP', value);
 
   @override
   void onInit() {
+    _workers.add(ever(authControl.masterDataUpdateTrigger, (_) => _masterCache.clear()));
     txtId = TextEditingController();
     txtNama = TextEditingController();
     txtNik = TextEditingController();
@@ -978,6 +990,10 @@ AFwidget.dialog(
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtId.dispose();
     txtNama.dispose();
     txtNik.dispose();

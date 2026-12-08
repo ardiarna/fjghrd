@@ -114,10 +114,12 @@ class CutiControl extends GetxController {
   List<DateTime> tglMasal = [];
 
 
+  final List<Worker> _workers = [];
+
   @override
   void onInit() {
-    ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawan());
-    ever(authControl.masterDataUpdateTrigger, (_) => loadJenisKhusus());
+    _workers.add(ever(authControl.karyawanUpdateTrigger, (_) => loadKaryawan()));
+    _workers.add(ever(authControl.masterDataUpdateTrigger, (_) => loadJenisKhusus()));
     super.onInit();
     txtJatahId = TextEditingController();
     txtJatahJumlahCuti = TextEditingController();
@@ -181,6 +183,10 @@ class CutiControl extends GetxController {
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtJatahId.dispose();
     txtJatahJumlahCuti.dispose();
     txtPlusTahunLalu.dispose();

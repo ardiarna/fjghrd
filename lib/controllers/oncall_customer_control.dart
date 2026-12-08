@@ -224,9 +224,11 @@ class OncallCustomerControl extends GetxController {
     return a;
   }
 
+  final List<Worker> _workers = [];
+
   @override
   void onInit() {
-    ever(authControl.customerUpdateTrigger, (_) => loadCustomers());
+    _workers.add(ever(authControl.customerUpdateTrigger, (_) => loadCustomers()));
     filterTahun = Opsi(value: '${_now.year}', label: '${_now.year}');
     filterBulan = Opsi(value: '${_now.month}', label: mapBulan[_now.month]!);
     tahun = Opsi(value: '${_now.year}', label: '${_now.year}');
@@ -243,6 +245,10 @@ class OncallCustomerControl extends GetxController {
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtId.dispose();
     txtTanggal.dispose();
     txtJumlah.dispose();

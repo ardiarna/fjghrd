@@ -221,11 +221,11 @@ class CicCutiMasalEditView extends StatelessWidget {
         const Divider(height: 1, thickness: 1),
         // BODY
         Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.vertical,
-            child: Column(
-              children: filteredList.map((cuti) {
-                var karyawan = cuti['cic_karyawan'] ?? cuti['karyawan'];
+          child: ListView.builder(
+            itemCount: filteredList.length,
+            itemBuilder: (_, idx) {
+              final cuti = filteredList[idx];
+              var karyawan = cuti['cic_karyawan'] ?? cuti['karyawan'];
                 
                 Cuti objCuti = Cuti.fromMap(cuti as Map<String, dynamic>);
                 String ket = _getKeterangan(objCuti);
@@ -295,8 +295,7 @@ class CicCutiMasalEditView extends StatelessWidget {
                     ],
                   ),
                 );
-              }).toList(),
-            ),
+            },
           ),
         ),
       ],

@@ -22,7 +22,11 @@ class AuthControl extends GetxController {
     SharedPreferences pref = await SharedPreferences.getInstance();
     user.tokenJWT = pref.getString('tokenjwt') ?? '';
     user.email = pref.getString('email') ?? '';
-    user.password = pref.getString('password') ?? '';
+    user.role = pref.getString('role') ?? '';
+    user.password = '';
+    if (pref.containsKey('password')) {
+      await pref.remove('password');
+    }
   }
 
   Future<void> loadUser() async {
@@ -33,10 +37,11 @@ class AuthControl extends GetxController {
       var hasil = await _userRepository.find();
       if(hasil.success) {
         String j = user.tokenJWT;
-        String p = user.password;
         user = User.fromMap(hasil.data);
         user.tokenJWT = j;
-        user.password = p;
+        user.password = '';
+        SharedPreferences pref = await SharedPreferences.getInstance();
+        await pref.setString('role', user.role);
       } else {
         await logout();
         Get.offAllNamed(Rute.login);
@@ -64,9 +69,10 @@ class AuthControl extends GetxController {
   }
 
   Future<void> updatePassword(String password) async {
-    user.password = password;
+    // Password tidak lagi disimpan dalam plaintext di local storage maupun RAM
+    user.password = '';
     SharedPreferences pref = await SharedPreferences.getInstance();
-    await pref.setString('password', password);
+    await pref.remove('password');
   }
 
   Future<void> sessionEnd({bool showDialog = false}) async {
@@ -81,19 +87,21 @@ class AuthControl extends GetxController {
     }
   }
 
-  Future<bool> relogin() async {
+  Future<bool> refreshToken() async {
+    if (user.tokenJWT.isEmpty) return false;
     final LoginRepository loginRepo = LoginRepository();
-    var hasil = await loginRepo.login(email: user.email, password: user.password);
-    if(hasil.success) {
+    var hasil = await loginRepo.refresh();
+    if(hasil.success && hasil.data['access_token'] != null) {
       SharedPreferences pref = await SharedPreferences.getInstance();
       user.tokenJWT = hasil.data['access_token'];
-      await pref.setString('tokenjwt', hasil.data['access_token']);
+      await pref.setString('tokenjwt', user.tokenJWT);
       update();
       return true;
-    } else {
-      return false;
     }
+    return false;
   }
+
+  Future<bool> relogin() => refreshToken();
 
   Future<bool> seTokenFCM(String token) async {
     var hasil = await _userRepository.seTokenFCM(token);

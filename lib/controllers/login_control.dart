@@ -36,10 +36,11 @@ class LoginControl extends GetxController {
       SharedPreferences pref = await SharedPreferences.getInstance();
       authControl.user = User.fromMap(hasil.data['user']);
       authControl.user.tokenJWT = hasil.data['access_token'];
-      authControl.user.password = txtPassword.text;
+      authControl.user.password = '';
       await pref.setString('tokenjwt', hasil.data['access_token']);
       await pref.setString('email', txtEmail.text);
-      await pref.setString('password', txtPassword.text);
+      await pref.setString('role', authControl.user.role);
+      await pref.remove('password'); // Hapus plaintext password lama bila pernah tersimpan
       Get.offAllNamed(Rute.home);
     } catch (er) {
       AFwidget.formWarning(label: '$er');

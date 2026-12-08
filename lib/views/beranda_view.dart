@@ -116,6 +116,9 @@ class _BerandaViewState extends State<BerandaView> {
   }
 
   Future<RekapPayrollData> _loadRekapPayroll() async {
+    if (homeControl.authControl.user.role == 'user') {
+      return RekapPayrollData.empty();
+    }
     final PayrollRepository payrollRepo = PayrollRepository();
     var hasil = await payrollRepo.reportRekap(tahun: _now.year.toString());
     if (hasil.success) {

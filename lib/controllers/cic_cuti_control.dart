@@ -214,10 +214,12 @@ class CicCutiControl extends GetxController {
   List<DateTime> tglMasal = [];
 
 
+  final List<Worker> _workers = [];
+
   @override
   void onInit() {
-    ever(authControl.cicKaryawanUpdateTrigger, (_) => loadKaryawan());
-    ever(authControl.cicMasterDataUpdateTrigger, (_) => loadJenisKhusus());
+    _workers.add(ever(authControl.cicKaryawanUpdateTrigger, (_) => loadKaryawan()));
+    _workers.add(ever(authControl.cicMasterDataUpdateTrigger, (_) => loadJenisKhusus()));
     super.onInit();
     txtJatahId = TextEditingController();
     txtJatahJumlahCuti = TextEditingController();
@@ -281,6 +283,10 @@ class CicCutiControl extends GetxController {
 
   @override
   void onClose() {
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _workers.clear();
     txtJatahId.dispose();
     txtJatahJumlahCuti.dispose();
     txtPlusTahunLalu.dispose();
