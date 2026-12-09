@@ -284,4 +284,43 @@ abstract class AFdatabase {
       return Hasil(message: e.toString());
     }
   }
+
+  /// Unduh laporan berat lewat antrean backend (`POST export/async` -> polling status ->
+  /// `GET export/download/{id}`). Bila backend belum mendukung / gagal memulai job,
+  /// otomatis fallback ke [fallbackUrl] (endpoint lama) sehingga perilaku tidak berubah.
+  static Future<Hasil> downloadReport({
+    required String report,
+    required Map<String, String> params,
+    required String fallbackUrl,
+    Duration pollInterval = const Duration(seconds: 2),
+    Duration timeout = const Duration(minutes: 10),
+  }) async {
+    final start = await send(
+      url: 'export/async',
+      methodeRequest: MethodeRequest.post,
+      body: {'report': report, 'params': params},
+      contentIsJson: true,
+    );
+    final jobId = start.data['job_id']?.toString() ?? '';
+    if (!start.success || jobId.isEmpty) {
+      return download(url: fallbackUrl);
+    }
+
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      await Future.delayed(pollInterval);
+      final st = await send(url: 'export/status/$jobId');
+      if (!st.success) {
+        return Hasil(message: st.message);
+      }
+      final status = st.data['status']?.toString() ?? '';
+      if (status == 'completed') {
+        return download(url: 'export/download/$jobId');
+      }
+      if (status == 'failed') {
+        return Hasil(message: st.data['error']?.toString() ?? 'Pembuatan laporan gagal');
+      }
+    }
+    return Hasil(message: 'Pembuatan laporan melebihi batas waktu');
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:fjghrd/utils/af_convert.dart';
 import 'package:fjghrd/utils/af_database.dart';
 import 'package:fjghrd/utils/hasil.dart';
 
@@ -7,6 +8,33 @@ class KaryawanRepository {
     return await AFdatabase.send(
       url: 'karyawan?aktif=Y&staf=$isStaf&area=$area&status_kerja=$statusKerja&sort_by=tanggal_masuk&sort_order=asc',
     );
+  }
+
+  /// Memuat daftar karyawan per halaman (opt-in `per_page`) lalu menggabungkannya.
+  /// Payload per request kecil & stabil walau karyawan ribuan. Jika backend lama
+  /// belum mengirim `meta.last_page`, hasil halaman pertama dipakai apa adanya.
+  Future<Hasil> findAllChunked({
+    String isStaf = '',
+    String area = '',
+    String statusKerja = '',
+    int perPage = 200,
+  }) async {
+    final base =
+        'karyawan?aktif=Y&staf=$isStaf&area=$area&status_kerja=$statusKerja&sort_by=tanggal_masuk&sort_order=asc&per_page=$perPage';
+    final first = await AFdatabase.send(url: '$base&page=1');
+    if (!first.success) return first;
+
+    final lastPage = AFconvert.keInt(first.meta['last_page']);
+    if (lastPage <= 1) return first;
+
+    final rest = await Future.wait([
+      for (var p = 2; p <= lastPage; p++) AFdatabase.send(url: '$base&page=$p'),
+    ]);
+    for (final r in rest) {
+      if (!r.success) return r; // jangan tampilkan data parsial yang menyesatkan
+      first.daftar.addAll(r.daftar);
+    }
+    return first;
   }
 
   Future<Hasil> masterDataBootstrap() async {

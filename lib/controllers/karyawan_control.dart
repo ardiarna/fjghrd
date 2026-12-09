@@ -492,7 +492,7 @@ class KaryawanControl extends GetxController {
     isLoadingKaryawan.value = true;
     update(['summary_karyawan']);
     try {
-      var hasil = await _repo.findAll(
+      var hasil = await _repo.findAllChunked(
         isStaf: filterStaf.value,
         area: filterArea.value,
         statusKerja: filterStatusKerja.value,

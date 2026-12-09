@@ -729,7 +729,11 @@ class ReportControl extends GetxController {
 
   Future<void> dowloadRekapPayrollPdf() async {
     AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'excel/pdf-rekap-gaji/${filterTahun.value}');
+    var hasil = await AFdatabase.downloadReport(
+      report: 'pdf-rekap-gaji',
+      params: {'tahun': filterTahun.value},
+      fallbackUrl: 'excel/pdf-rekap-gaji/${filterTahun.value}',
+    );
     Get.back();
     if(hasil.success) {
       AFwidget.formWarning(
@@ -759,7 +763,11 @@ class ReportControl extends GetxController {
 
   Future<void> dowloadRekapMedicalPdf() async {
     AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'excel/pdf-rekap-medical/${filterTahun.value}');
+    var hasil = await AFdatabase.downloadReport(
+      report: 'pdf-rekap-medical',
+      params: {'tahun': filterTahun.value},
+      fallbackUrl: 'excel/pdf-rekap-medical/${filterTahun.value}',
+    );
     Get.back();
     if(hasil.success) {
       AFwidget.formWarning(
@@ -789,7 +797,11 @@ class ReportControl extends GetxController {
 
   Future<void> dowloadRekapOvertimePdf() async {
     AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'excel/pdf-rekap-overtime/${filterTahun.value}');
+    var hasil = await AFdatabase.downloadReport(
+      report: 'pdf-rekap-overtime',
+      params: {'tahun': filterTahun.value},
+      fallbackUrl: 'excel/pdf-rekap-overtime/${filterTahun.value}',
+    );
     Get.back();
     if(hasil.success) {
       AFwidget.formWarning(
@@ -828,7 +840,11 @@ class ReportControl extends GetxController {
     }
     Get.back();
     AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'excel/pdf-rekap-payroll-perkaryawan/$filterJenis/${filterTahun.value}/${filterArea.value}');
+    var hasil = await AFdatabase.downloadReport(
+      report: 'pdf-rekap-payroll-perkaryawan',
+      params: {'jenis': filterJenis, 'tahun': filterTahun.value, 'area': filterArea.value},
+      fallbackUrl: 'excel/pdf-rekap-payroll-perkaryawan/$filterJenis/${filterTahun.value}/${filterArea.value}',
+    );
     Get.back();
     if(hasil.success) {
       AFwidget.formWarning(
@@ -908,7 +924,11 @@ class ReportControl extends GetxController {
     }
     Get.back();
     AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'excel/pdf-slip-gaji/${filterTahun.value}/${filterBulan.value}/$filterJenis/${filterArea.value}');
+    var hasil = await AFdatabase.downloadReport(
+      report: 'pdf-slip-gaji',
+      params: {'tahun': filterTahun.value, 'bulan': filterBulan.value, 'jenis': filterJenis, 'area': filterArea.value},
+      fallbackUrl: 'excel/pdf-slip-gaji/${filterTahun.value}/${filterBulan.value}/$filterJenis/${filterArea.value}',
+    );
     Get.back();
     if(hasil.success) {
       AFwidget.formWarning(
@@ -932,7 +952,11 @@ class ReportControl extends GetxController {
     }
     Get.back();
     AFwidget.loading();
-    var hasil = await AFdatabase.download(url: 'excel/pdf-rekap-pph21/$filterJenis/${filterTahun.value}/${filterArea.value}');
+    var hasil = await AFdatabase.downloadReport(
+      report: 'pdf-rekap-pph21',
+      params: {'jenis': filterJenis, 'tahun': filterTahun.value, 'area': filterArea.value},
+      fallbackUrl: 'excel/pdf-rekap-pph21/$filterJenis/${filterTahun.value}/${filterArea.value}',
+    );
     Get.back();
     if(hasil.success) {
       AFwidget.formWarning(
