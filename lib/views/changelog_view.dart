@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 class ChangelogView extends StatefulWidget {
   const ChangelogView({super.key});
 
-  static const String appVersion = 'v2.2.11';
+  static const String appVersion = 'v2.3.0';
 
   @override
   State<ChangelogView> createState() => _ChangelogViewState();
@@ -47,9 +47,23 @@ class _ChangelogViewState extends State<ChangelogView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildVersion(
+                    version: 'v2.3.0',
+                    date: '14 Des 2026',
+                    emoji: '✨',
+                    subtitle: 'Optimasi Performa Menyeluruh, Keamanan RBAC, Caching & Jadwal Cuti Per Divisi',
+                    items: [
+                      'Report Jadwal Cuti Per Divisi (Excel & PDF): Penambahan opsi unduh Laporan Jadwal Cuti khusus divisi (seperti ENGINEERING DEPT) pada menu Laporan Excel & PDF.',
+                      'Keamanan Autentikasi & RBAC: Penghapusan penyimpanan password plaintext di perangkat, pembaruan refresh token JWT otomatis dengan antrean 401 pada Dio, serta pembatasan akses role Admin untuk data dan laporan sensitif (Payroll, Upah, Uang PHK, Slip Gaji, PPh 21, dan hapus massal).',
+                      'Optimasi Backend, Caching & Indexing: Penambahan composite index database, caching master data & dashboard lintas-request (MasterCache) dengan invalidasi otomatis, endpoint agregat bootstrap master data, eliminasi N+1 query karyawan, bulk insert & transaksi DB pada Payroll/PHK, serta penguatan validasi whitelist dan mass-assignment.',
+                      'Optimasi Flutter & Virtualisasi UI: Pemuatan daftar karyawan bertahap (chunked pagination), pemuatan 9 master data dalam 1 request bootstrap, virtualisasi daftar Cuti Masal dengan ListView.builder & debounce pencarian, penghapusan rebuild berlebih di build(), serta pembersihan controller/worker GetX untuk mencegah memory leak.',
+                      'Async Queue Export & Streaming Download: Dukungan eksekusi antrean latar belakang untuk laporan PDF berat beserta fallback otomatis ke endpoint reguler, streaming download hemat memori, serta optimasi pembuatan PDF slip gaji dan kalkulasi PPh 21.',
+                      'Penyempurnaan Form Cuti & Jatah Cuti: Penambahan warna latar belakang pada Form Cuti (FJG & CIC) serta perbaikan format tampilan total cuti pada Form Jatah Cuti Tahunan.',
+                    ],
+                  ),
+                  _buildVersion(
                     version: 'v2.2.11',
                     date: '01 Des 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Ijin Setengah Hari (0.5) & Multi Tanggal Masuk Kembali pada Form Ijin',
                     items: [
                       'Dukungan Ijin Setengah Hari (0.5 Hari) pada Form Ijin (FJG & CIC): Penambahan checkbox Setengah Hari dan Full Hari pada inputan Ijin Yang Akan Diambil (input angka otomatis nonaktif dan kosong saat Full Hari tidak dicentang, serta default 1 saat dicentang).',
@@ -60,7 +74,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.10',
                     date: '30 Nov 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Report Data Kontak Keluarga & Pembaruan Kolom NO.TLP KELUARGA',
                     items: [
                       'Report Baru Data Kontak Keluarga (Excel & PDF): Penambahan menu "Data Kontak Keluarga" setelah "NIK & TLP Karyawan" dengan tampilan 4 kolom (NO, N A M A, NO.TLP KELUARGA, dan KETERANGAN), tanpa baris area dan legend status namun tetap mempertahankan pewarnaan baris sesuai status karyawan serta lebar kolom KETERANGAN yang diperbesar 2x.',
@@ -70,7 +84,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.9',
                     date: '27 Nov 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Pengaturan Dinamis Cuti Masal, Indikator Loading Grid & Payroll, serta Tombol Close Modal',
                     items: [
                       'Pengaturan Dinamis Cuti Masal (FJG & CIC Terpisah): Penambahan ikon pengaturan di pojok kanan header halaman Cuti dan CIC Cuti untuk mengatur apakah cuti masal mengurangi jatah cuti tahunan atau tidak (tersimpan di tabel pengaturans secara terpisah untuk Reguler/FJG dan CIC).',
@@ -83,7 +97,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.8',
                     date: '25 Nov 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Halaman Form PHK, Riwayat PHK, Payroll PHK Mandiri & Pembaruan Laporan Payroll Karyawan',
                     items: [
                       'Transformasi Halaman Form PHK & Riwayat PHK: Pemindahan Form PHK Karyawan menjadi halaman penuh (tanpa card pembungkus utama), penambahan tombol ikon Riwayat PHK di header halaman (tampil jika karyawan memiliki riwayat PHK, termasuk karyawan aktif yang pernah di-PHK), serta modal Form History PHK lengkap dengan aksi Cetak, Edit, dan Hapus (tanpa mengubah status aktif karyawan saat mengedit riwayat).',
@@ -96,7 +110,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.7',
                     date: '17 Nov 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Label Training Menjadi Event / Tugas LN, Format Baru & Rata Kiri Laporan',
                     items: [
                       'Penyesuaian Label Modul Training: Pembaruan label modul Training menjadi "TRAINING - MEETING - PAMERAN - TUGAS LN" pada judul header halaman dan kolom laporan Excel & PDF, serta pengubahan menu drawer sidebar menjadi "Training dll".',
@@ -107,7 +121,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.6',
                     date: '16 Nov 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Ulang Tahun Bulanan, Periode Training, Optimasi UI Run Payroll & Efisiensi Query',
                     items: [
                       'Card Berulang Tahun Beranda: Pembaruan tampilan kartu Ulang Tahun pada dashboard Beranda untuk menampilkan seluruh karyawan yang berulang tahun dalam bulan berjalan (current month) yang diurutkan rapi berdasarkan tanggal lahir, disertai highlight penanda khusus bagi karyawan yang berulang tahun hari ini.',
@@ -121,7 +135,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.5',
                     date: '04 Nov 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Kartu Cuti Beranda, Multi Email, Peningkatan Data PHK & Laporan',
                     items: [
                       'Dashboard Beranda: Penggantian kartu "Keterangan Status Karyawan" dengan kartu "Karyawan Yang Mengambil Cuti Hari Ini" (menampilkan cuti reguler, khusus, dan cuti masal untuk karyawan umum & CIC), penambahan badge total karyawan pada kartu Cuti & Ulang Tahun, penyediaan indikator loading dan status data kosong, serta perbaikan issue RenderFlex overflow saat ada karyawan berulang tahun.',
@@ -134,7 +148,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.4',
                     date: '21 Okt 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Fitur Note Slip Gaji, Peningkatan Payroll & PHK',
                     items: [
                       'Note Slip Gaji: Penambahan dialog dan pengisian Note Slip Gaji dengan filter checklist karyawan pada Run Payroll, tampilan kolom Note di Detail Payroll dan form ubah payroll, serta integrasi catatan dinamis pada slip gaji (Excel & PDF).',
@@ -147,7 +161,7 @@ class _ChangelogViewState extends State<ChangelogView> {
                   _buildVersion(
                     version: 'v2.2.3',
                     date: '06 Okt 2026',
-                    emoji: '🚀',
+                    emoji: '🔧',
                     subtitle: 'Peningkatan Fitur Cuti & Perbaikan Tampilan',
                     items: [
                       'Form Cuti: Menambahkan dukungan multi-tanggal (multi-select) untuk kolom Tgl Masuk Kembali.',
